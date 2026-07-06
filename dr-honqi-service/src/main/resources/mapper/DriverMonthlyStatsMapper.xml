@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverMonthlyStatsMapper">
+
+    <resultMap id="BaseResultMap" type="com.dr.driver.service.entity.DriverMonthlyStats">
+        <id column="id" property="id"/>
+        <result column="driver_id" property="driverId"/>
+        <result column="statistics_month" property="statisticsMonth"/>
+        <result column="monthly_power_swap_count" property="monthlyPowerSwapCount"/>
+        <result column="monthly_work_days" property="monthlyWorkDays"/>
+        <result column="monthly_mileage" property="monthlyMileage"/>
+        <result column="monthly_pos_amount" property="monthlyPosAmount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="getByDriverIdAndMonth" resultMap="BaseResultMap">
+        SELECT * FROM driver_monthly_stats
+        WHERE driver_id = #{driverId} AND statistics_month = #{statisticsMonth}
+        LIMIT 1
+    </select>
+
+    <select id="listByDriverIdsAndMonth" resultMap="BaseResultMap">
+        SELECT * FROM driver_monthly_stats
+        WHERE statistics_month = #{statisticsMonth}
+        AND driver_id IN
+        <foreach collection="driverIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="atomicAddMonthlyData">
+        INSERT INTO driver_monthly_stats (driver_id, statistics_month, monthly_power_swap_count, monthly_work_days, monthly_mileage, monthly_pos_amount, swap_bonus, attendance_bonus, is_converted, create_time, update_time)
+        VALUES (#{driverId}, #{month}, 0, 0, 0, 0, 0, 0, 0, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE
+        <trim suffixOverrides=",">
+            <if test="dayMileage != null and dayMileage != 0">
+                monthly_mileage = monthly_mileage + #{dayMileage},
+            </if>
+            <if test="dayPosAmount != null and dayPosAmount != 0">
+                monthly_pos_amount = monthly_pos_amount + #{dayPosAmount},
+            </if>
+            <if test="daySwapCount != null and daySwapCount > 0">
+                monthly_power_swap_count = monthly_power_swap_count + #{daySwapCount},
+            </if>
+            <if test="hasWorkDay">
+                monthly_work_days = monthly_work_days + 1,
+            </if>
+            update_time = NOW(),
+        </trim>
+    </update>
+
+</mapper>

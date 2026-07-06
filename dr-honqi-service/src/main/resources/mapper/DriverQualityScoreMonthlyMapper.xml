@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverQualityScoreMonthlyMapper">
+
+    <!-- 分页查询月度素质评分（连表查询司机用户名） -->
+    <select id="selectPageWithDriver" resultType="com.dr.driver.common.common.dto.DriverQualityScoreMonthlyDTO">
+        SELECT
+            m.id,
+            m.driver_id AS driverId,
+            u.username AS driverName,
+            m.score_month AS scoreMonth,
+            m.safe_driving_score AS safeDrivingScore,
+            m.safe_driving_mileage AS safeDrivingMileage,
+            m.car_environment_score AS carEnvironmentScore,
+            m.power_station_score AS powerStationScore,
+            m.attendance_activity_score AS attendanceActivityScore,
+            m.total_score AS totalScore,
+            m.quality_coefficient AS qualityCoefficient,
+            m.attendance_shifts AS attendanceShifts,
+            m.swap_count AS swapCount,
+            m.charge_count AS chargeCount,
+            m.create_time AS createTime,
+            m.update_time AS updateTime
+        FROM driver_quality_score_monthly m
+        LEFT JOIN driver_user u ON m.driver_id = u.id
+        <where>
+            <if test="scoreMonth != null and scoreMonth != ''">
+                AND m.score_month = #{scoreMonth}
+            </if>
+            <if test="driverName != null and driverName != ''">
+                AND u.username LIKE CONCAT('%', #{driverName}, '%')
+            </if>
+        </where>
+        ORDER BY m.score_month DESC, m.total_score DESC
+    </select>
+
+</mapper>

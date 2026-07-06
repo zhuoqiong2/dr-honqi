@@ -1,0 +1,127 @@
+server:
+  port: ${SERVER_PORT:5002}
+  servlet:
+    context-path: /api
+
+cors:
+  # 生产环境：通过环境变量 CORS_ADMIN_ORIGINS 配置
+  # 格式：逗号分隔的URL列表，如：https://admin.example.com,https://app.example.com
+  # 默认为*允许所有来源
+  allowed-origins: ${CORS_ADMIN_ORIGINS:*}
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/dragonrise_driver_centre?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&cachePrepStmts=true&prepStmtCacheSize=250&useServerPrepStmts=true}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:50}
+      minimum-idle: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:10}
+      connection-timeout: ${SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT:30000}
+      idle-timeout: ${SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT:600000}
+      max-lifetime: ${SPRING_DATASOURCE_HIKARI_MAX_LIFETIME:1800000}
+      leak-detection-threshold: 60000
+      #connection-test-query: SELECT 1
+  redis:
+    host: ${SPRING_REDIS_HOST:redis}
+    port: ${SPRING_REDIS_PORT:6379}
+    password: "c5H1jM9qL7nP3vZ8"
+    database: 0
+    timeout: 30000ms
+    lettuce:
+      pool:
+        max-active: ${SPRING_REDIS_JEDIS_POOL_MAX_ACTIVE:20}
+        max-idle: ${SPRING_REDIS_JEDIS_POOL_MAX_IDLE:10}
+        min-idle: ${SPRING_REDIS_JEDIS_POOL_MIN_IDLE:5}
+  redisson:
+    address: redis://${spring.redis.host}:${spring.redis.port}
+    password: "c5H1jM9qL7nP3vZ8"
+    connection-timeout: 3000
+  mvc:
+    format:
+      date-time: yyyy-MM-dd HH:mm:ss
+    pathmatch:
+      matching-strategy: ANT_PATH_MATCHER
+
+admin:
+  jwt:
+    secret: ${ADMIN_JWT_SECRET:Dragonrise6829ADMIN6829Dragonrise6829ADMIN6829Dragonrise6829}
+    secret-key-id: ${ADMIN_JWT_KEY_ID:default}
+    algorithm: HS512
+    access-token-expire-time: 28800000
+    refresh-token-expire-time: 86400000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: false
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: false
+    operationsSorter: method
+  packages-to-scan: com.dr.driver.admin.controller
+logging:
+  level:
+    root: INFO
+    com.dr.driver: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 支付回调签名配置
+payment:
+  wx:
+    appkey: ${WX_PAY_APPKEY:}
+  ali:
+    public-key: ${ALI_PAY_PUBLIC_KEY:}
+
+upload:
+  api:
+    base-url: https://app.dragonrise.io
+    base-username: 'Dr_SZ'
+    base-password: 'kYSQZy57JXmd'
+    base-bucket: 'dr-honqi-1331527983'
+
+# Python人脸识别服务配置
+python:
+  face:
+    recognition:
+      url: http://face-recognition-service:5000
+
+# App版本管理配置
+app:
+  version:
+    upload-path: /opt/dragonrise/web
+    base-url: https://decentre.dragonrise.io
+
+dr-hk:
+  api:
+    base-url: https://app.dragonrise.io
+
+# ChargingHub服务配置
+charging-hub:
+  base-url: https://api.charginghub.app/prod/partner/api
+  client-key: ${CHARGING_HUB_CLIENT_KEY:}
+  client-id: ${CHARGING_HUB_CLIENT_ID:}
+
+# Actuator配置 - 用于健康检查
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+    redis:
+      enabled: true
+    db:
+      enabled: true

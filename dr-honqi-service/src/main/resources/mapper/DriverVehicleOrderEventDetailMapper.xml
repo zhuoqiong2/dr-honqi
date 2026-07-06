@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverVehicleOrderEventDetailMapper">
+
+    <!-- 根据原始订单ID和分割日期查询记录 -->
+    <select id="selectByOrderIdAndSplitDate" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+        SELECT
+            id,
+            original_order_id AS originalOrderId,
+            driver_id AS driverId,
+            vehicle_id AS vehicleId,
+            split_date AS splitDate,
+            start_time AS startTime,
+            end_time AS endTime,
+            split_mileage AS splitMileage,
+            pos_amount AS posAmount,
+            pos_count AS posCount,
+            cash_amount AS cashAmount,
+            cash_count AS cashCount,
+            rwb_amount AS rwbAmount,
+            is_truncate AS isTruncate,
+            pos_settle_status AS posSettleStatus,
+            daily_settle_status AS dailySettleStatus,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM driver_vehicle_order_event_detail
+        WHERE original_order_id = #{originalOrderId}
+        AND split_date = #{splitDate}
+        LIMIT 1
+    </select>
+
+    <!-- 批量查询指定订单的记录 -->
+    <select id="selectByOrderIds" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+        SELECT
+            id,
+            original_order_id AS originalOrderId,
+            driver_id AS driverId,
+            vehicle_id AS vehicleId,
+            split_date AS splitDate,
+            start_time AS startTime,
+            end_time AS endTime,
+            split_mileage AS splitMileage,
+            pos_amount AS posAmount,
+            pos_count AS posCount,
+            cash_amount AS cashAmount,
+            cash_count AS cashCount,
+            rwb_amount AS rwbAmount,
+            is_truncate AS isTruncate,
+            pos_settle_status AS posSettleStatus,
+            daily_settle_status AS dailySettleStatus,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM driver_vehicle_order_event_detail
+        WHERE original_order_id IN
+        <foreach collection="originalOrderIds" item="orderId" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </select>
+
+    <!-- 查询指定日期范围的记录 -->
+    <select id="selectByDateRange" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+        SELECT
+            id,
+            original_order_id AS originalOrderId,
+            driver_id AS driverId,
+            vehicle_id AS vehicleId,
+            split_date AS splitDate,
+            start_time AS startTime,
+            end_time AS endTime,
+            split_mileage AS splitMileage,
+            pos_amount AS posAmount,
+            pos_count AS posCount,
+            cash_amount AS cashAmount,
+            cash_count AS cashCount,
+            rwb_amount AS rwbAmount,
+            is_truncate AS isTruncate,
+            pos_settle_status AS posSettleStatus,
+            daily_settle_status AS dailySettleStatus,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM driver_vehicle_order_event_detail
+        WHERE 1=1
+        <if test="driverId != null">
+            AND driver_id = #{driverId}
+        </if>
+        <if test="startDate != null">
+            AND split_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND split_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        ORDER BY split_date ASC
+    </select>
+
+    <!-- 查询指定日期范围待结算的记录 -->
+    <select id="selectPendingByDateRange" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+        SELECT
+            id,
+            original_order_id AS originalOrderId,
+            driver_id AS driverId,
+            vehicle_id AS vehicleId,
+            split_date AS splitDate,
+            start_time AS startTime,
+            end_time AS endTime,
+            split_mileage AS splitMileage,
+            pos_amount AS posAmount,
+            pos_count AS posCount,
+            cash_amount AS cashAmount,
+            cash_count AS cashCount,
+            rwb_amount AS rwbAmount,
+            is_truncate AS isTruncate,
+            pos_settle_status AS posSettleStatus,
+            daily_settle_status AS dailySettleStatus,
+            create_time AS createTime,
+            update_time AS updateTime
+        FROM driver_vehicle_order_event_detail
+        WHERE status = 0
+        <if test="driverId != null">
+            AND driver_id = #{driverId}
+        </if>
+        <if test="startDate != null">
+            AND split_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND split_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        ORDER BY split_date ASC
+    </select>
+
+    <!-- 查询订单的累计里程 -->
+    <select id="selectSumMileageByOrderId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(split_mileage), 0)
+        FROM driver_vehicle_order_event_detail
+        WHERE original_order_id = #{originalOrderId}
+    </select>
+
+    <!-- 根据开始时间和结束时间查询记录 -->
+    <select id="selectByTimeRange" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+        SELECT
+            d.id,
+            d.original_order_id AS originalOrderId,
+            d.driver_id AS driverId,
+            d.vehicle_id AS vehicleId,
+            d.split_date AS splitDate,
+            d.start_time AS startTime,
+            d.end_time AS endTime,
+            d.split_mileage AS splitMileage,
+            d.pos_amount AS posAmount,
+            d.pos_count AS posCount,
+            d.cash_amount AS cashAmount,
+            d.cash_count AS cashCount,
+            d.rwb_amount AS rwbAmount,
+            d.is_truncate AS isTruncate,
+            d.pos_settle_status AS posSettleStatus,
+            d.daily_settle_status AS dailySettleStatus,
+            d.create_time AS createTime,
+            d.update_time AS updateTime,
+            u.phone AS driverPhone
+        FROM driver_vehicle_order_event_detail d
+        LEFT JOIN driver_user u ON d.driver_id = u.id
+        WHERE d.start_time is not null
+        <if test="startTime != null">
+            AND d.start_time <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND d.start_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+        <if test="vehicleId != null">
+            AND d.vehicle_id = #{vehicleId}
+        </if>
+        ORDER BY d.start_time DESC
+    </select>
+
+</mapper>

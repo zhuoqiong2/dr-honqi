@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverCumulativeDataMapper">
+
+    <!-- 原子插入或更新累计数据（使用INSERT ON DUPLICATE KEY UPDATE） -->
+    <update id="atomicSaveOrUpdate">
+        INSERT INTO driver_cumulative_data (
+            driver_id, total_mileage, total_pos_amount, total_power_swap_count,
+            total_charging_count, consecutive_work_days, continuous_safe_mileage,
+            current_level, create_time, update_time
+        ) VALUES (
+            #{data.driverId}, #{data.dayMileage}, #{data.dayPosAmount}, #{data.daySwapCount},
+            #{data.dayChargeCount}, #{data.hasWorkDay}, 0, 1, NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            total_mileage = total_mileage + #{data.dayMileage},
+            total_pos_amount = total_pos_amount + #{data.dayPosAmount},
+            total_power_swap_count = total_power_swap_count + #{data.daySwapCount},
+            total_charging_count = total_charging_count + #{data.dayChargeCount},
+            consecutive_work_days = IF(#{data.hasWorkDay}, consecutive_work_days + 1, 0),
+            update_time = NOW()
+    </update>
+
+
+</mapper>

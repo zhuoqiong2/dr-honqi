@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverRwbDailyMapper">
+
+    <select id="findByDriverIdAndDate" resultType="com.dr.driver.service.entity.DriverRwbDaily">
+        SELECT * FROM driver_rwb_daily
+        WHERE driver_id = #{driverId}
+        AND calculate_date = #{calculateDate}
+    </select>
+
+    <select id="findByDate" resultType="com.dr.driver.service.entity.DriverRwbDaily">
+        SELECT * FROM driver_rwb_daily
+        WHERE calculate_date = #{calculateDate}
+    </select>
+
+    <select id="sumTotalRwbByDriverId" resultType="java.lang.Integer">
+        SELECT SUM(total_rwb) FROM driver_rwb_daily
+        WHERE driver_id = #{driverId}
+    </select>
+
+    <select id="getMaxCalculateDateByDriverId" resultType="java.time.LocalDate">
+        SELECT MAX(calculate_date) FROM driver_rwb_daily
+        WHERE driver_id = #{driverId}
+    </select>
+
+    <!-- 查询司机最早有换电数据的日期 -->
+    <select id="getMinCalculateDateByDriverId" resultType="java.time.LocalDate">
+        SELECT MIN(calculate_date) FROM driver_rwb_daily
+        WHERE driver_id = #{driverId}
+          AND battery_swap_count <![CDATA[ > ]]> 0
+    </select>
+
+    <!-- 查询指定日期范围有换电的日期列表 -->
+    <select id="findSwapDatesByDriverIdAndDateRange" resultType="java.time.LocalDate">
+        SELECT calculate_date FROM driver_rwb_daily
+        WHERE driver_id = #{driverId}
+          AND battery_swap_count <![CDATA[ > ]]> 0
+          AND calculate_date <![CDATA[ >= ]]> #{startDate}
+          AND calculate_date <![CDATA[ <= ]]> #{endDate}
+        ORDER BY calculate_date
+    </select>
+
+</mapper>

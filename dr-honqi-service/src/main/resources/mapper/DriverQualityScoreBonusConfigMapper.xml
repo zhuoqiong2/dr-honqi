@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverQualityScoreBonusConfigMapper">
+
+    <resultMap id="BaseResultMap" type="com.dr.driver.service.entity.DriverQualityScoreBonusConfig">
+        <id column="id" property="id"/>
+        <result column="dimension_name" property="dimensionName"/>
+        <result column="bonus_item_name" property="bonusItemName"/>
+        <result column="bonus_score" property="bonusScore"/>
+        <result column="max_bonus_count" property="maxBonusCount"/>
+        <result column="max_bonus_score" property="maxBonusScore"/>
+        <result column="condition_expression" property="conditionExpression"/>
+        <result column="bonus_description" property="bonusDescription"/>
+        <result column="effective_start_time" property="effectiveStartTime"/>
+        <result column="effective_end_time" property="effectiveEndTime"/>
+        <result column="is_active" property="isActive"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectByDimensionName" resultMap="BaseResultMap">
+        SELECT * FROM driver_quality_score_bonus_config
+        WHERE dimension_name = #{dimensionName}
+        ORDER BY id
+    </select>
+
+    <select id="selectActiveConfigs" resultMap="BaseResultMap">
+        SELECT * FROM driver_quality_score_bonus_config
+        WHERE is_active = 1
+        ORDER BY dimension_name, id
+    </select>
+
+</mapper>

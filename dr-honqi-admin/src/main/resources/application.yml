@@ -1,0 +1,16 @@
+spring:
+  profiles:
+    active: test,admin
+  application:
+    name: driver_admin
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+jwt:
+  header: Authorization
+  prefix: Bearer
+
+login:
+  max-fail-count: 5

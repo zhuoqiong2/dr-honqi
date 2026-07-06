@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.VehicleChargeMapper">
+
+    <!-- 根据orderId查询是否存在 -->
+    <select id="countByOrderId" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE order_id = #{orderId}
+    </select>
+
+    <!-- 根据司机ID和时间范围查询充电/换电记录数量 -->
+    <select id="countByDriverIdAndTimeRange" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        <if test="startTime != null">
+            AND charge_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND charge_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </select>
+
+    <!-- 根据司机ID、时间和类型查询充电/换电记录数量 -->
+    <select id="countByDriverIdAndTimeRangeAndType" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = #{type}
+        <if test="startTime != null">
+            AND charge_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND charge_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </select>
+
+    <!-- 根据司机ID、时间和类型查询充电/换电总金额 -->
+    <select id="sumFeeByDriverIdAndTimeRangeAndType" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(charge_fee), 0)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = #{type}
+        <if test="startTime != null">
+            AND charge_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND charge_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </select>
+
+    <!-- 统计司机的累计换电次数（type=2表示换电） -->
+    <select id="countTotalPowerSwapByDriverId" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = 2
+    </select>
+
+    <!-- 统计司机指定月份的换电次数 -->
+    <select id="countPowerSwapByDriverIdAndMonth" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = 2
+        AND DATE_FORMAT(charge_date,'%Y%m') = #{month}
+    </select>
+
+    <!-- 统计司机指定时间范围的换电次数 -->
+    <select id="countPowerSwapByDriverIdAndTimeRange" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = 2
+        AND charge_date <![CDATA[ >= ]]> #{startTime}
+        AND charge_date <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+    <!-- 统计司机的累计充电次数（type=1表示充电） - 无时间范围参数 -->
+    <select id="countTotalChargingByDriverId" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = 1
+    </select>
+
+    <!-- 统计司机指定时间范围的充电次数 -->
+    <select id="countTotalChargingByDriverIdAndTimeRange" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = 1
+        <if test="startTime != null">
+            AND charge_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND charge_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </select>
+
+    <!-- 检查指定日期范围是否有充电记录 -->
+    <select id="hasChargingByDriverIdAndDateRange" resultType="java.lang.Boolean">
+        SELECT COUNT(id) > 0
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND type = 1
+        <if test="startTime != null">
+            AND charge_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND charge_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </select>
+
+    <!-- 批量检查多个司机指定日期范围是否有充电记录 -->
+    <select id="batchHasChargingByDriverIdsAndDateRange" resultType="java.util.Map">
+        SELECT driver_id as driverId,
+               MAX(CASE WHEN type = 1
+                        AND charge_date <![CDATA[ >= ]]> #{startTime}
+                        AND charge_date <![CDATA[ <= ]]> #{endTime}
+                        THEN 1 ELSE 0 END) as hasCharging
+        FROM vehicle_charge
+        WHERE driver_id IN
+        <foreach collection="driverIds" item="driverId" open="(" separator="," close=")">
+            #{driverId}
+        </foreach>
+        GROUP BY driver_id
+    </select>
+
+    <!-- 获取司机指定日期范围的充换电统计数据 -->
+    <select id="selectDailyChargeStatsByDriverId" resultType="java.util.Map">
+        SELECT
+            COALESCE(SUM(CASE WHEN type = 2 THEN 1 ELSE 0 END), 0) as powerSwapCount,
+            COALESCE(SUM(CASE WHEN type = 1 THEN 1 ELSE 0 END), 0) as chargingCount
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+          AND charge_date <![CDATA[ >= ]]> #{startTime}
+          AND charge_date <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+    <!-- 批量查询指定月份范围的换电次数（按月分组） -->
+    <select id="countPowerSwapByDriverIdAndMonthRange" resultType="java.util.Map">
+        SELECT DATE_FORMAT(charge_date,'%Y%m') as month,
+               COUNT(*) as swapCount
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+          AND type = 2
+          AND DATE_FORMAT(charge_date,'%Y%m') <![CDATA[ >= ]]> #{startMonth}
+          AND DATE_FORMAT(charge_date,'%Y%m') <![CDATA[ <= ]]> #{endMonth}
+        GROUP BY DATE_FORMAT(charge_date,'%Y%m')
+    </select>
+
+    <!-- 批量查询指定日期范围的充换电统计数据（按天分组） -->
+    <select id="selectDailyChargeStatsByDriverIdAndDateRange" resultType="java.util.Map">
+        SELECT charge_date as chargeTime,
+               type,
+               COUNT(*) as count
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+          AND charge_date <![CDATA[ >= ]]> #{startTime}
+          AND charge_date <![CDATA[ <= ]]> #{endTime}
+        GROUP BY charge_date, type
+    </select>
+
+    <!-- 根据条件查询车辆充电记录列表（用于导出） -->
+    <select id="selectListByConditions" resultType="com.dr.driver.service.entity.VehicleCharge">
+        SELECT * FROM vehicle_charge
+        WHERE 1=1
+        <if test="driverId != null">
+            AND driver_id = #{driverId}
+        </if>
+        <if test="type != null">
+            AND type = #{type}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND charge_date <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND charge_date <![CDATA[ <= ]]> #{endTime}
+        </if>
+        ORDER BY charge_date DESC
+    </select>
+
+    <!-- 分页查询车辆充电记录列表（关联司机和车辆表） -->
+    <select id="selectPageList" resultType="java.util.Map">
+        SELECT
+            vc.id,
+            vc.driver_id AS driverId,
+            vc.type,
+            vc.phone,
+            vc.plate_number AS plateNumber,
+            vc.charge_date AS chargeDate,
+            vc.rwb_settle_status AS rwbSettleStatus,
+            vc.charge_date AS chargeStartTime,
+            vc.charge_amount AS chargeAmount,
+            vc.create_time AS createTime,
+            vc.order_id AS orderId
+        FROM vehicle_charge vc
+        WHERE 1=1
+        <if test="param.driverId != null">
+            AND vc.driver_id = #{param.driverId}
+        </if>
+        <if test="param.type != null">
+            AND vc.type = #{param.type}
+        </if>
+        <if test="param.phone != null and param.phone != ''">
+            AND vc.phone LIKE CONCAT('%', #{param.phone}, '%')
+        </if>
+        <if test="param.plateNumber != null and param.plateNumber != ''">
+            AND vc.plate_number LIKE CONCAT('%', #{param.plateNumber}, '%')
+        </if>
+        <if test="param.chargeDateStart != null and param.chargeDateStart != ''">
+            AND vc.charge_date <![CDATA[ >= ]]> #{param.chargeDateStart}
+        </if>
+        <if test="param.chargeDateEnd != null and param.chargeDateEnd != ''">
+            AND vc.charge_date <![CDATA[ <= ]]> #{param.chargeDateEnd}
+        </if>
+        <if test="param.rwbSettleStatus != null">
+            AND vc.rwb_settle_status = #{param.rwbSettleStatus}
+        </if>
+        ORDER BY vc.charge_date DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 查询车辆充电记录总数 -->
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*)
+        FROM vehicle_charge vc
+        WHERE 1=1
+        <if test="param.driverId != null">
+            AND vc.driver_id = #{param.driverId}
+        </if>
+        <if test="param.type != null">
+            AND vc.type = #{param.type}
+        </if>
+        <if test="param.phone != null and param.phone != ''">
+            AND vc.phone LIKE CONCAT('%', #{param.phone}, '%')
+        </if>
+        <if test="param.plateNumber != null and param.plateNumber != ''">
+            AND vc.plate_number LIKE CONCAT('%', #{param.plateNumber}, '%')
+        </if>
+        <if test="param.chargeDateStart != null and param.chargeDateStart != ''">
+            AND vc.charge_date <![CDATA[ >= ]]> #{param.chargeDateStart}
+        </if>
+        <if test="param.chargeDateEnd != null and param.chargeDateEnd != ''">
+            AND vc.charge_date <![CDATA[ <= ]]> #{param.chargeDateEnd}
+        </if>
+        <if test="param.rwbSettleStatus != null">
+            AND vc.rwb_settle_status = #{param.rwbSettleStatus}
+        </if>
+    </select>
+
+    <!-- 根据charge_date范围查询换电数据 -->
+    <select id="selectListByChargeDateRange" resultType="com.dr.driver.service.entity.VehicleCharge">
+        SELECT * FROM vehicle_charge
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND charge_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND charge_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        ORDER BY charge_date DESC
+    </select>
+
+    <!-- 批量查询指定日期范围每天的纯换电标记（优化按天计算成就） -->
+    <select id="selectDailyPureSwapByDriverIdAndDateRange" resultType="java.util.Map">
+        SELECT DATE(charge_date) as chargeDate,
+               MAX(CASE WHEN type = 2 THEN 1 ELSE 0 END) as hasSwap,
+               MAX(CASE WHEN type = 1 THEN 1 ELSE 0 END) as hasCharge
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+          AND charge_date <![CDATA[ >= ]]> #{startTime}
+          AND charge_date <![CDATA[ <= ]]> #{endTime}
+        GROUP BY DATE(charge_date)
+    </select>
+
+    <!-- 统计司机指定日期范围内换电的天数（按天分组） -->
+    <select id="countSwapDaysByDriverIdAndDateRange" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT DATE(charge_date))
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+          AND type = 2
+          AND charge_date <![CDATA[ >= ]]> #{startTime}
+          AND charge_date <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+
+    <!-- 查询纯换电日期（只有换电、无充电） -->
+    <select id="selectPureSwapDates" resultType="java.time.LocalDate">
+        SELECT DATE(charge_date) as date
+        FROM vehicle_charge
+        WHERE driver_id = #{driverId}
+        AND charge_date <![CDATA[ >= ]]> #{startTime}
+        AND charge_date <![CDATA[ <= ]]> #{endTime}
+        GROUP BY DATE(charge_date)
+        HAVING SUM(IF(type = 2, 1, 0)) <![CDATA[ > ]]> 0
+        AND SUM(IF(type = 1, 1, 0)) = 0
+        ORDER BY date DESC
+    </select>
+
+
+
+    <select id="selectMonthlyBatterySwappingTotal" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) AS totalCount
+        FROM
+        vehicle_charge
+        WHERE
+        driver_id = #{driverId}
+        AND type = 2
+        AND charge_date <![CDATA[ >= ]]> DATE_FORMAT( CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01' )
+        AND charge_date <![CDATA[ < ]]> DATE_FORMAT( CURDATE(), '%Y-%m-01' )
+    </select>
+
+    <select id="selectMonthlyChargingTotal" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*) AS totalCount
+        FROM
+        vehicle_charge
+        WHERE
+        driver_id = #{driverId}
+        AND type = 1
+        AND charge_date <![CDATA[ >= ]]> DATE_FORMAT( CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01' )
+        AND charge_date <![CDATA[ < ]]> DATE_FORMAT( CURDATE(), '%Y-%m-01' )
+    </select>
+
+    <!-- 数据看板：按日期范围统计充电换电数据 type: 1=充电 2=换电 -->
+    <select id="selectChargingStatsByDateRange" resultType="java.util.Map">
+        SELECT
+            SUM(CASE WHEN type = 1 THEN 1 ELSE 0 END) AS chargeCount,
+            SUM(CASE WHEN type = 2 THEN 1 ELSE 0 END) AS swapCount
+        FROM vehicle_charge
+        WHERE charge_date <![CDATA[ >= ]]> #{startDate}
+        AND charge_date <![CDATA[ <= ]]> #{endDate}
+    </select>
+
+    <!-- 数据看板：充电换电总计 -->
+    <select id="selectChargingStatsTotal" resultType="java.util.Map">
+        SELECT
+            SUM(CASE WHEN type = 1 THEN 1 ELSE 0 END) AS chargeCount,
+            SUM(CASE WHEN type = 2 THEN 1 ELSE 0 END) AS swapCount
+        FROM vehicle_charge
+    </select>
+</mapper>

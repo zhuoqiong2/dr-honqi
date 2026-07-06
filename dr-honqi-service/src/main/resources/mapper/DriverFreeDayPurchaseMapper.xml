@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverFreeDayPurchaseMapper">
+
+    <!-- 查询用户可用免租天数 -->
+    <!-- 查询用户可用免租天数 -->
+    <select id="countAvailableByDriverId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM driver_free_day_purchase
+        WHERE driver_id = #{driverId} AND status = 0
+    </select>
+
+    <!-- 查询用户当月购买记录 -->
+    <select id="selectByDriverIdAndMonth" resultType="com.dr.driver.service.entity.DriverFreeDayPurchase">
+        SELECT
+            id,
+            driver_id as driverId,
+            day_level as dayLevel,
+            rwb_amount as rwbAmount,
+            purchase_month as purchaseMonth,
+            status,
+            license_plate as licensePlate,
+            create_time as createTime,
+            update_time as updateTime
+        FROM driver_free_day_purchase
+        WHERE driver_id = #{driverId} AND purchase_month = #{purchaseMonth}
+        ORDER BY day_level ASC
+    </select>
+
+    <!-- 检查用户当月是否已购买该等级 -->
+    <select id="selectByDriverIdAndMonthAndLevel" resultType="com.dr.driver.service.entity.DriverFreeDayPurchase">
+        SELECT id
+        FROM driver_free_day_purchase
+        WHERE driver_id = #{driverId} AND purchase_month = #{purchaseMonth} AND day_level = #{dayLevel}
+        LIMIT 1
+    </select>
+
+</mapper>

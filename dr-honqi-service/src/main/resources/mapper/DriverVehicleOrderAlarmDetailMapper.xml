@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverVehicleOrderAlarmDetailMapper">
+
+    <!-- 批量插入报警记录 -->
+    <insert id="batchInsertAlarms" parameterType="java.util.List">
+        INSERT INTO driver_vehicle_order_alarm_detail (
+            order_id,
+            plat_alarm_code,
+            veh_num,
+            alarm_type,
+            alarm_type_name,
+            alarm_time,
+            latitude,
+            longitude,
+            speed,
+            angle,
+            create_time,
+            update_time
+        ) VALUES
+        <foreach collection="list" item="alarm" separator=",">
+            (
+                #{alarm.orderId},
+                #{alarm.platAlarmCode},
+                #{alarm.vehNum},
+                #{alarm.alarmType},
+                #{alarm.alarmTypeName},
+                #{alarm.alarmTime},
+                #{alarm.latitude},
+                #{alarm.longitude},
+                #{alarm.speed},
+                #{alarm.angle},
+                NOW(),
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据条件查询报警记录 -->
+    <select id="selectAlarmsByCondition" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT
+            id,
+            order_id as orderId,
+            plat_alarm_code as platAlarmCode,
+            veh_num as vehNum,
+            alarm_type as alarmType,
+            alarm_type_name as alarmTypeName,
+            alarm_time as alarmTime,
+            latitude,
+            longitude,
+            speed,
+            angle,
+            create_time as createTime,
+            update_time as updateTime
+        FROM
+            driver_vehicle_order_alarm_detail
+        WHERE
+            1=1
+        <if test="beginTime != null">
+            AND alarm_time <![CDATA[ >= ]]> #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND alarm_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+        <if test="vehNum != null and vehNum != ''">
+            AND veh_num IN (
+                <foreach collection="vehNumList" item="num" separator=",">
+                    #{num}
+                </foreach>
+            )
+        </if>
+        <if test="alarmTypes != null and alarmTypes != ''">
+            AND alarm_type IN (
+                <foreach collection="alarmTypeList" item="type" separator=",">
+                    #{type}
+                </foreach>
+            )
+        </if>
+        ORDER BY
+            alarm_time DESC
+    </select>
+
+    <!-- 统计司机指定月份的报警次数（按报警类型分组） -->
+    <select id="selectAlarmCountByDriverAndMonth" resultType="java.util.Map">
+        SELECT
+            a.alarm_type AS alarmType,
+            a.alarm_type_name AS alarmTypeName,
+            COUNT(*) AS alarmCount
+        FROM driver_vehicle_order_alarm_detail a
+        INNER JOIN driver_vehicle_order o ON a.order_id = o.id
+        WHERE o.driver_id = #{driverId}
+          AND a.alarm_time <![CDATA[ >= ]]> #{startTime}
+          AND a.alarm_time <![CDATA[ < ]]> #{endTime}
+        GROUP BY a.alarm_type, a.alarm_type_name
+    </select>
+
+    <!-- 统计司机指定日期的抽烟报警次数 -->
+    <select id="countSmokeAlarmByDriverAndDate" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM driver_vehicle_order_alarm_detail a
+        INNER JOIN driver_vehicle_order o ON a.order_id = o.id
+        WHERE o.driver_id = #{driverId}
+          AND a.alarm_time <![CDATA[ >= ]]> #{startTime}
+          AND a.alarm_time <![CDATA[ < ]]> #{endTime}
+          AND (a.alarm_type = 101003
+               OR a.alarm_type_name LIKE '%抽烟%'
+               OR a.alarm_type_name LIKE '%吸烟%'
+               OR a.alarm_type_name LIKE '%smoke%')
+    </select>
+
+    <!-- 统计司机指定日期范围的报警次数（按alarm_type分组） -->
+    <select id="selectAlarmCountByDriverAndDateRange" resultType="java.util.Map">
+        SELECT
+            a.alarm_type AS alarmType,
+            COUNT(*) AS alarmCount
+        FROM driver_vehicle_order_alarm_detail a
+        INNER JOIN driver_vehicle_order o ON a.order_id = o.id
+        WHERE o.driver_id = #{driverId}
+          AND a.alarm_time <![CDATA[ >= ]]> #{startTime}
+          AND a.alarm_time <![CDATA[ <= ]]> #{endTime}
+        GROUP BY a.alarm_type
+    </select>
+
+</mapper>

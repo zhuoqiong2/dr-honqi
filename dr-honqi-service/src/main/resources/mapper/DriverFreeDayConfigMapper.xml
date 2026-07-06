@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverFreeDayConfigMapper">
+
+    <!-- 查询启用的配置列表 -->
+    <select id="selectActiveList" resultType="com.dr.driver.service.entity.DriverFreeDayConfig">
+        SELECT
+            id,
+            day_level as dayLevel,
+            rwb_amount as rwbAmount,
+            free_days as freeDays,
+            title,
+            status,
+            create_time as createTime,
+            update_time as updateTime
+        FROM driver_free_day_config
+        WHERE status = 1
+        ORDER BY day_level ASC
+    </select>
+
+    <!-- 根据等级查询配置 -->
+    <select id="selectByLevel" resultType="com.dr.driver.service.entity.DriverFreeDayConfig">
+        SELECT
+            id,
+            day_level as dayLevel,
+            rwb_amount as rwbAmount,
+            free_days as freeDays,
+            title,
+            status
+        FROM driver_free_day_config
+        WHERE day_level = #{dayLevel} AND status = 1
+    </select>
+
+    <!-- 根据ID查询配置 -->
+    <select id="selectById" resultType="com.dr.driver.service.entity.DriverFreeDayConfig">
+        SELECT
+            id,
+            day_level as dayLevel,
+            rwb_amount as rwbAmount,
+            free_days as freeDays,
+            title,
+            status
+        FROM driver_free_day_config
+        WHERE id = #{id} AND status = 1
+    </select>
+
+</mapper>

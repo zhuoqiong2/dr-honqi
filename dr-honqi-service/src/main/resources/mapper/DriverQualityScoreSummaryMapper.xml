@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverQualityScoreSummaryMapper">
+
+    <update id="atomicSaveOrUpdate">
+        INSERT INTO driver_quality_score_summary (
+            driver_id, driver_name, driver_phone, score_month, calculate_date,
+            safe_driving_score, car_environment_score, power_station_score, attendance_activity_score,
+            total_quality_score, quality_coefficient,
+            score_trend, last_day_score, attendance_shifts,
+            create_time, update_time
+        ) VALUES (
+            #{summary.driverId}, #{summary.driverName}, #{summary.driverPhone}, #{summary.scoreMonth}, #{summary.calculateDate},
+            #{summary.safeDrivingScore}, #{summary.carEnvironmentScore}, #{summary.powerStationScore}, #{summary.attendanceActivityScore},
+            #{summary.totalQualityScore}, #{summary.qualityCoefficient},
+            #{summary.scoreTrend}, #{summary.lastDayScore}, #{summary.attendanceShifts},
+            #{summary.createTime}, #{summary.updateTime}
+        )
+        ON DUPLICATE KEY UPDATE
+            driver_name = #{summary.driverName},
+            driver_phone = #{summary.driverPhone},
+            score_month = #{summary.scoreMonth},
+            safe_driving_score = #{summary.safeDrivingScore},
+            car_environment_score = #{summary.carEnvironmentScore},
+            power_station_score = #{summary.powerStationScore},
+            attendance_activity_score = #{summary.attendanceActivityScore},
+            total_quality_score = #{summary.totalQualityScore},
+            quality_coefficient = #{summary.qualityCoefficient},
+            score_trend = #{summary.scoreTrend},
+            last_day_score = #{summary.lastDayScore},
+            attendance_shifts = #{summary.attendanceShifts},
+            update_time = #{summary.updateTime}
+    </update>
+
+</mapper>

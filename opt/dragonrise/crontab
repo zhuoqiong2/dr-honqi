@@ -1,0 +1,11 @@
+# Crontab for DragonRise Driver Production
+# Install: crontab crontab
+
+# Database backup - daily at 2am
+0 2 * * * /opt/dragonrise/scripts/backup.sh >> /var/log/backup.log 2>&1
+
+# Log rotation - weekly on Sunday at 3am
+0 3 * * 0 find /opt/dragonrise/logs -type f -name "*.log" -mtime +30 -delete
+
+# Docker system prune - weekly on Sunday at 4am
+0 4 * * 0 docker system prune -f --volumes >> /var/log/docker-prune.log 2>&1

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverRwaFaceComparisonRecordMapper">
+
+    <!-- 批量检查多个司机指定日期范围是否有人脸识别记录 -->
+    <select id="batchHasFaceRecognitionByDriverIdsAndDateRange" resultType="java.util.Map">
+        SELECT driver_id as driverId,
+               MAX(CASE WHEN match_status = 1
+                        AND capture_time <![CDATA[ >= ]]> #{startTime}
+                        AND capture_time <![CDATA[ <= ]]> #{endTime}
+                        THEN 1 ELSE 0 END) as hasFaceRecognition
+        FROM driver_rwa_face_comparison_record
+        WHERE driver_id IN
+        <foreach collection="driverIds" item="driverId" open="(" separator="," close=")">
+            #{driverId}
+        </foreach>
+        GROUP BY driver_id
+    </select>
+
+</mapper>

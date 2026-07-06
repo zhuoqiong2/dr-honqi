@@ -1,0 +1,154 @@
+server:
+  port: 5001
+  servlet:
+    context-path: /app
+
+# 测试环境
+cors:
+  # 测试环境：允许Docker内部服务 + 本地开发 + 局域网 + 移动端App (uniapp打包)
+  allowed-origins: http://app:3000,http://localhost:3000,http://localhost:5001,http://127.0.0.1:3000,http://127.0.0.1:5001,http://192.168.*.*:*,http://43.154.53.199:3000,http://43.154.53.199:5002,app://,android-app://,ios-app://,file://,widget://
+
+# 暴露 Actuator 端点（测试环境全开）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"   # 测试环境可全开
+  endpoint:
+    health:
+      show-details: always
+
+spring:
+  application:
+    name: driver_app
+  # 数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://mysql:3306/dragonrise_driver_centre?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:12345678}
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+      connection-test-query: SELECT 1
+  autoconfigure:
+    exclude:
+      - org.redisson.spring.starter.RedissonAutoConfiguration
+  # Redis配置
+  redis:
+    host: dr-honqi-redis
+    port: 6379
+    password: 
+    database: 1
+    timeout: 30000ms
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 5
+        min-idle: 2
+  redisson:
+    address: redis://${spring.redis.host}:${spring.redis.port}
+    password: 
+    connection-timeout: 3000
+  # 日期格式化
+  mvc:
+    format:
+      date-time: yyyy-MM-dd HH:mm:ss
+    pathmatch:
+      matching-strategy: ANT_PATH_MATCHER
+
+# 日志配置
+logging:
+  level:
+    com.dr.driver: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+  file:
+    name: logs/driver-app.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+
+
+
+
+# 自定义配置
+# JWT配置
+app:
+  jwt:
+    secret: ${JWT_SECRET:} # 从环境变量读取密钥，开发环境可为空（会自动生成临时密钥）
+    secret-key-id: ${JWT_KEY_ID:default} # 密钥ID，用于密钥轮换
+    algorithm: HS512 # 算法：HS256/HS384/HS512
+    access-token-expire-time: 3600000 # 访问令牌过期时间（1小时，单位：毫秒）
+    refresh-token-expire-time: 86400000 # 刷新令牌过期时间（24小时）
+
+
+dr-hk:
+  api:
+    base-url: http://owner_uat.dragonrise.io
+
+# Swagger配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  packages-to-scan: com.dr.driver.app.controller
+
+# 支付配置
+payment:
+  # 微信支付配置
+  wxPay:
+    appId: "your-wechat-appid"
+    mchId: "your-wechat-mchid"
+    mchKey: "your-wechat-mchkey"
+    notifyUrl: "http://43.154.53.199:5002/payment/wx/recharge/notify"
+    returnUrl: "http://43.154.53.199:5002/payment/wx/recharge/return"
+    apiV3Key: "your-wechat-apiv3key"
+    certPath: "classpath:certs/wxpay/cert.pem"
+
+  # 支付宝支付配置
+  aliPay:
+    appId: "9021000159670797"
+    appPrivateKey: "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCKuIiP5uK8rda3+9hq/Pb5mjLZQAug7xsHFoW3wfLPYVl/XVrmgTc4iLSaVjgUI1M7cWeBSteGh/dRVwWaWtyvchYr/jXisnN7sOd3hquTB/WG36kq1hym6aIUNRWsQuvuGLm75Fpb608T6xicHF4uU1JrDLKfV4H9+CMmpRdGlZqV4wxC3BimUMzP8lsiPfPiSwhjBRFH7HYSs0dlrW/zv0SAAvPIhGSBXZf+eoomcPXUivsX73gYiF1bRMTTRjsx66RPmiUk1q8dIup6p8SEPAHJ3fo5ZaFL6zjW/H3cltHuASmbRkQiVgYGWjuqTBp3BU5esNLn0iDdWF5rf3uvAgMBAAECggEAQZIMawjV8B2zuu++UoQUMdOjaXGOjZm4CteoiT2SCliXt05nY0F82qozxCgxBcPU2eo25LR9v8eRLc+WhGmimwOwW0ckLW3wjG0IXEU54JwIgKJEEk126abRx/93qR9Q6hCh6qB73asSi/W6gkAefINCF/u+ivcQKP4bj27F28S1ILUBfhkeV1/7pwZAePsuAZJWpuxGQz3LcNPGjP+yuyaauQPXQVUDMEY8pMFkILzmMcGmHvpBR0fvoQ7TeoIu1P1mpYdwFCjtcm5rppGho4LDc3LaaQvUmQY8PiTZGzqAyjbMzOcipZuer5yVAmpfKI+00lBESSD2+ZM6ShhY8QKBgQDFO50rDMu3wbg0EBkL7A/SIB/iWeHK5bIyADdQoS64YXvwW8QXFI9sMsak2u1ZxJBCNvmPU3kHe5puU5pHdXyGsJ9ZdLt3kFB8XWlaFDl7ISkkhDhh2xkKTsNmdI+03tmmHJdvtBXII9wn0EZG118d5hx1J4zHyyJa5TNKi2kezQKBgQC0DcfrVWmK61H7Llagt4N5O/WhKGadvMiD+vR9fwr5hunyctSzkmtv9ULl5FDOMHNx3L0jXse4xwhJwnoCUmtnD/bt1Be8Rtn7MAQnUwh08euvdIA12LxN9jT76nTsS0Y8jghFAQXhFrya5k3U7vZLmDUt4y/SpDAtaagP4ZYMawKBgCOX3YYuWflAcXCb0xlOsZA3Een0VIYcK6tQVKstW1QU65v1w45yvGtHQofvplPD4FDCwQi3hKjwCm+MkNQChMV9zFQFd+tc1NmMtf12luT8mAMqBU7LjlpI2oR71o9KhDaxBDc5ZZDnv8xDjtsr9NNdepc92u8XXozOvhHe1MqlAoGARGjIAH3fL8zgxRKCD2YqKbHCTYzQEDZd6Oc8ZUITpWLBGEDQ17lV4J/K3xW0LeLyudwocHveXjIg0AV33dH6xJmoNAxVSE+TGoDP0zEVEXmpFmypGcxTHzvgPaaC7hRbhz5fnfgZh7/fwOqnv7NbGLWn3ttmnB2NwHNYS1BmdikCgYBxFT2WwGrCT+2px6MPMV8waq+z4zx4vLj1Hmap3rQhRwMrK7f3HIEd8Oorud5NdyYPcjFED5kY3iQ7N0QW+0DxhmO1KZjFIGu2RhRL0MqfMzvun7kGbfPfPa+PB6xeboF7QMG20PjID9SPdlEp1SnarD2JIcx0uJZIuxxP4QTqdQ=="
+    alipayPublicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA47CItjgvfPH/D6KGnf/9sNVBOw1W6yNQsa6+pNnNhhEWfKQ4uuTCKMowKt4IGIWXQnuYrfg9F4fSVmqhqKLpr99k3wCVGhVTt7wAi0ehgeEYER/hCZEi4gOIP8m0XyOpGxjja+Te8v2MKWVX+rN4OSwuJFgzwkz+un5lIUHNH4WW0e6hwWwg9EoUCx6WyMwz0CSupJKNPctzZKxbrjLSpdCnnH8LPP24vvOzA0AbGJ1Cd9wtSzHowhydOusnAptx8MfqKN10LYfbfm9DaGKMqBHAHuIMsT7YJ2lUh2Ig3rhfFBfDlsfg8YS9JdzrAPSNRNGqV1Z5J1nUUxiPZmxkqQIDAQAB"
+    notifyUrl: "http://43.154.53.199:5002/payment/ali/recharge/notify"
+    returnUrl: "http://43.154.53.199:5002/payment/ali/recharge/return"
+    charset: "UTF-8"
+    signType: "RSA2"
+    gatewayUrl: "https://openapi-sandbox.dl.alipaydev.com/gateway.do"
+    # 证书模式配置
+    useCertMode: false
+    appCertPath: "classpath:certs/alipay/appCertPublicKey.crt"
+    alipayCertPath: "classpath:certs/alipay/alipayCertPublicKey_RSA2.crt"
+    alipayRootCertPath: "classpath:certs/alipay/alipayRootCert.crt"
+
+upload:
+  api:
+    base-url: http://owner_uat.dragonrise.io
+    base-username: 'Dr_SZ'
+    base-password: 'kYSQZy57JXmd'
+    base-bucket: 'dr-honqi-centre-1331527983'
+
+# 短信服务配置
+sms:
+  api:
+    base-url: http://owner_uat.dragonrise.io
+
+# Python人脸识别服务配置
+python:
+  face:
+    recognition:
+      url: http://face-recognition-service:5000
+      enabled: true  # 测试环境开启人脸识别服务
+
+# ChargingHub服务配置
+charging-hub:
+  base-url: https://api-dev.charginghub.app/dev/partner/api
+  client-key: "iBysRikyN9Gy0G4BP1EHh5LygwxpAcm9YjrGsMjk03PNw3o3Nw3o30WCsxKZ"

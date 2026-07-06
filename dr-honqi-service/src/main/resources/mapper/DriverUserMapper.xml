@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverUserMapper">
+
+    <select id="selectByUsername" resultType="com.dr.driver.service.entity.DriverUser">
+        SELECT * FROM driver_user WHERE username = #{username}
+    </select>
+
+    <select id="selectByPhone" resultType="com.dr.driver.service.entity.DriverUser">
+        SELECT * FROM driver_user WHERE phone = #{phone}
+    </select>
+
+    <select id="selectByEmail" resultType="com.dr.driver.service.entity.DriverUser">
+        SELECT * FROM driver_user WHERE email = #{email}
+    </select>
+
+    <!-- 原子递增RWB余额 -->
+    <update id="incrementRwbBalance">
+        UPDATE driver_user
+        SET rwb_balance = rwb_balance + #{amount}
+        WHERE id = #{driverId}
+    </update>
+
+    <!-- 原子递增RWB累计使用量 -->
+    <update id="incrementRwbUsedBalance">
+        UPDATE driver_user
+        SET rwb_used_balance = IFNULL(rwb_used_balance, 0) + #{amount}
+        WHERE id = #{driverId}
+    </update>
+
+    <select id="getUserAccountStatusList" resultType="com.dr.driver.service.entity.DriverUser">
+        SELECT * FROM driver_user WHERE account_status = 1
+    </select>
+
+    <!-- 批量统计新增司机数量 -->
+    <select id="countNewDriversByDateRanges" resultType="java.util.HashMap">
+        SELECT date_type, COUNT(*) as cnt FROM (
+            SELECT 'today' as date_type FROM driver_user WHERE create_time BETWEEN #{todayStart} AND #{todayEnd}
+            UNION ALL
+            SELECT 'yesterday' as date_type FROM driver_user WHERE create_time BETWEEN #{yesterdayStart} AND #{yesterdayEnd}
+            UNION ALL
+            SELECT 'dayBeforeYesterday' as date_type FROM driver_user WHERE create_time BETWEEN #{dayBeforeYesterdayStart} AND #{dayBeforeYesterdayEnd}
+            UNION ALL
+            SELECT 'thisMonth' as date_type FROM driver_user WHERE create_time BETWEEN #{firstDayOfMonthStart} AND #{firstDayOfMonthEnd}
+        ) t GROUP BY date_type
+    </select>
+</mapper>

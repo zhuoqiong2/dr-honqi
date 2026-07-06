@@ -1,0 +1,754 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverVehicleOrderMapper">
+
+    <!-- 分页查询用户订单列表（带查询条件） -->
+    <select id="selectOrderPageList" parameterType="java.lang.Long" resultType="java.util.Map">
+        SELECT
+        o.id as order_id,
+        o.driver_id,
+        o.vehicle_id,
+        o.order_no,
+        o.actual_pickup_time,
+        o.actual_return_time,
+        o.rental_duration,
+        o.driving_mileage,
+        o.order_status,
+        o.total_rent,
+        o.payment_status,
+        o.create_time,
+        o.update_time,
+        o.remarks,
+        o.pos_money_total,
+        o.pos_count,
+        o.pos_cash_amount,
+        o.pos_cash_count,
+        o.has_violation,
+        o.violation_count,
+        o.pos_settle_status,
+        o.daily_settle_status,
+        v.license_plate
+        FROM
+        driver_vehicle_order o
+        LEFT JOIN
+        vehicle v ON o.vehicle_id = v.id
+        <where>
+            o.driver_id = #{driverId}
+            <if test="orderStatus != null">
+                AND o.order_status = #{orderStatus}
+            </if>
+            <if test="settleStatus != null">
+                <choose>
+                    <when test="settleStatus == 1">
+                        AND o.pos_settle_status = 1
+                    </when>
+                    <when test="settleStatus == 2">
+                        AND o.pos_settle_status = 0
+                    </when>
+                    <when test="settleStatus == 3">
+                        AND o.daily_settle_status = 1
+                    </when>
+                    <when test="settleStatus == 4">
+                        AND o.daily_settle_status = 0
+                    </when>
+                </choose>
+            </if>
+            <if test="licensePlate != null and licensePlate != ''">
+                AND v.license_plate like concat('%', #{licensePlate}, '%')
+            </if>
+            <if test="startPickupTime != null">
+                AND o.create_time <![CDATA[ >= ]]> #{startPickupTime}
+            </if>
+            <if test="endPickupTime != null">
+                AND o.create_time <![CDATA[ <= ]]> #{endPickupTime}
+            </if>
+            <if test="startReturnTime != null">
+                AND o.create_time <![CDATA[ >= ]]> #{startReturnTime}
+            </if>
+            <if test="endReturnTime != null">
+                AND o.create_time <![CDATA[ <= ]]> #{endReturnTime}
+            </if>
+        </where>
+        ORDER BY
+        o.create_time DESC
+    </select>
+
+    <!-- 查询用户的租用中订单及其车辆信息 -->
+    <select id="selectRentingOrdersWithVehicleInfoByDriverId" parameterType="java.lang.Long" resultType="java.util.Map">
+        SELECT
+        o.id as order_id,
+        o.driver_id,
+        o.vehicle_id,
+        o.order_no,
+        o.driving_mileage,
+        o.pos_money_total,
+        o.mile_meter_total,
+        o.empty_milemeter_total,
+        o.order_status,
+        o.create_time as order_create_time,
+        o.update_time as order_update_time,
+        v.id as vehicle_id,
+        v.vehicle_brand,
+        v.vehicle_model,
+        v.license_plate,
+        v.vehicle_color,
+        v.vehicle_type,
+        v.vehicle_category,
+        v.vehicle_status,
+        v.rental_price_per_hour,
+        v.rental_price_per_day,
+        v.vehicle_photo_url
+        FROM
+        driver_vehicle_order o
+        LEFT JOIN
+        vehicle v ON o.vehicle_id = v.id
+        WHERE
+        o.driver_id = #{driverId}
+        AND o.order_status = 0
+        ORDER BY
+        o.create_time DESC
+    </select>
+
+    <!-- 查询所有运行中或已结单但未结算的订单及其车辆信息 -->
+    <select id="selectAllOrdersWithVehicleInfoByOrderStatus"
+            resultType="com.dr.driver.service.entity.OrderWithVehicleInfo">
+        SELECT
+        o.id AS orderId,
+        o.order_no AS orderNo,
+        o.driver_id AS driverId,
+        o.vehicle_id AS vehicleId,
+        o.order_status AS orderStatus,
+        DATE_FORMAT(o.expect_pickup_time, '%Y-%m-%d %H:%i:%s') AS expectPickupTime,
+        DATE_FORMAT(o.expect_return_time, '%Y-%m-%d %H:%i:%s') AS expectReturnTime,
+        DATE_FORMAT(o.actual_pickup_time, '%Y-%m-%d %H:%i:%s') AS actualPickupTime,
+        DATE_FORMAT(o.actual_return_time, '%Y-%m-%d %H:%i:%s') AS actualReturnTime,
+        DATE_FORMAT(o.last_split_time, '%Y-%m-%d %H:%i:%s') AS lastSplitTime,
+        v.license_plate AS licensePlate
+        FROM
+        driver_vehicle_order o
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        WHERE
+        o.daily_settle_status = 0
+    </select>
+
+    <!-- 查询已结单但未结算的订单 -->
+    <select id="selectUnsettledOrdersWithVehicleInfo" resultType="com.dr.driver.service.entity.OrderWithVehicleInfo">
+        SELECT
+        o.id AS orderId,
+        o.order_no AS orderNo,
+        o.vehicle_id AS vehicleId,
+        o.order_status AS orderStatus,
+        o.actual_pickup_time AS actualPickupTime,
+        o.actual_return_time AS actualReturnTime,
+        o.last_split_time AS lastSplitTime,
+        o.mile_meter_total AS mileMeterTotal,
+        v.license_plate AS licensePlate
+        FROM
+        driver_vehicle_order o
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        WHERE o.actual_return_time IS NOT NULL
+        AND (o.daily_settle_status IS NULL OR o.daily_settle_status = 0)
+    </select>
+
+    <!-- 根据条件查询订单及其车辆信息 -->
+    <select id="selectOrdersByConditions" resultType="com.dr.driver.service.entity.OrderWithVehicleInfo">
+        SELECT
+        o.id AS orderId,
+        o.order_no AS orderNo,
+        o.vehicle_id AS vehicleId,
+        o.order_status AS orderStatus,
+        o.actual_pickup_time AS actualPickupTime,
+        o.actual_return_time AS actualReturnTime,
+        o.last_split_time AS lastSplitTime,
+        o.mile_meter_total AS mileMeterTotal,
+        v.license_plate AS licensePlate
+        FROM
+        driver_vehicle_order o
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        WHERE 1=1
+        <if test="driverIds != null and driverIds.size() > 0">
+            AND o.driver_id IN
+            <foreach collection="driverIds" item="driverId" open="(" separator="," close=")">
+                #{driverId}
+            </foreach>
+        </if>
+        <if test="vids != null and vids.size() > 0">
+            AND o.vehicle_id IN
+            <foreach collection="vids" item="vid" open="(" separator="," close=")">
+                #{vid}
+            </foreach>
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND DATE_FORMAT(o.actual_return_time, '%Y-%m-%d') <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND DATE_FORMAT(o.actual_return_time, '%Y-%m-%d')  <![CDATA[ <= ]]> #{endTime}
+        </if>
+        ORDER BY o.actual_return_time ASC
+    </select>
+
+    <!-- 统计司机指定月份的行驶里程总和 -->
+    <select id="selectMonthlyMileage" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(driving_mileage), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND create_time <![CDATA[ >= ]]> #{startTime}
+        AND create_time <![CDATA[ < ]]> #{endTime}
+        AND order_status = 0
+    </select>
+
+    <!-- 统计司机指定月份的POS打表金额总和 -->
+    <select id="selectMonthlyPosMoney" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(pos_money_total), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND create_time <![CDATA[ >= ]]> #{startTime}
+        AND create_time <![CDATA[ < ]]> #{endTime}
+        AND order_status = 0
+    </select>
+
+    <!-- 获取司机累计里程 -->
+    <select id="sumTotalMileageByDriverId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(driving_mileage), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND driving_mileage IS NOT NULL
+    </select>
+
+    <!-- 获取司机累计POS交易 -->
+    <select id="sumTotalPosAmountByDriverId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(pos_money_total), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND pos_money_total IS NOT NULL
+    </select>
+
+    <!-- 获取司机指定月份POS次数 -->
+    <select id="sumPosCountByDriverIdAndMonth" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(pos_count), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') = #{month}
+    </select>
+
+    <!-- 获取司机指定月份的行驶里程总和 -->
+    <select id="sumTotalMileageByDriverIdAndMonth" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(driving_mileage), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') = #{month}
+    </select>
+
+    <!-- 获取司机指定月份的POS打表金额总和 -->
+    <select id="sumTotalPosAmountByDriverIdAndMonth" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(pos_money_total), 0)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') = #{month}
+    </select>
+
+    <!-- 统计司机的累计出勤次数（已完成的订单数，order_status=1表示已结单） -->
+    <select id="countCompletedOrdersByDriverId" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+    </select>
+
+    <!-- 统计司机的累计出勤天数（按actual_return_time去重） -->
+    <select id="countCompletedWorkDaysByDriverId" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT DATE(actual_return_time))
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND actual_return_time IS NOT NULL
+    </select>
+
+    <!-- 统计司机当月出勤天数（按actual_return_time去重） -->
+    <select id="countCurrentMonthWorkDaysByDriverId" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT DATE(actual_return_time))
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND actual_return_time IS NOT NULL
+        AND DATE_FORMAT(actual_return_time, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
+    </select>
+
+    <!-- 统计司机指定日期范围有安全驾驶违规的订单数 -->
+    <select id="countViolationByDriverIdAndDateRange" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND has_violation = 1
+        <if test="startTime != null">
+            AND actual_pickup_time <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND actual_pickup_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </select>
+
+    <!-- 批量检查多个司机指定日期范围是否有租车记录 -->
+    <select id="batchHasRentalByDriverIdsAndDateRange" resultType="java.util.Map">
+        SELECT driver_id as driverId,
+        MAX(CASE WHEN (actual_pickup_time <![CDATA[ >= ]]> #{startTime} AND actual_pickup_time <![CDATA[ <= ]]>
+        #{endTime})
+        OR (actual_return_time <![CDATA[ >= ]]> #{startTime} AND actual_return_time <![CDATA[ <= ]]> #{endTime})
+        OR (order_status = 0) THEN 1 ELSE 0 END) as hasRental
+        FROM driver_vehicle_order
+        WHERE driver_id IN
+        <foreach collection="driverIds" item="driverId" open="(" separator="," close=")">
+            #{driverId}
+        </foreach>
+        GROUP BY driver_id
+    </select>
+
+    <!-- 批量统计多个司机在指定日期范围内的里程（按天分组） -->
+    <select id="selectDailyMileageByDriverIdAndDateRange" resultType="java.util.Map">
+        SELECT DATE(actual_pickup_time) as date,
+        COALESCE(SUM(driving_mileage), 0) as mileage
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND actual_pickup_time <![CDATA[ >= ]]> #{startTime}
+        AND actual_pickup_time <![CDATA[ < ]]> #{endTime}
+        AND driving_mileage IS NOT NULL
+        GROUP BY DATE(actual_pickup_time)
+        ORDER BY date
+    </select>
+
+    <!-- 批量统计指定日期范围内每天的违规次数（按天分组） -->
+    <select id="selectDailyViolationByDriverIdAndDateRange" resultType="java.util.Map">
+        SELECT DATE(actual_pickup_time) as date,
+        COUNT(*) as violationCount
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND has_violation = 1
+        AND actual_pickup_time <![CDATA[ >= ]]> #{startTime}
+        AND actual_pickup_time <![CDATA[ < ]]> #{endTime}
+        GROUP BY DATE(actual_pickup_time)
+        ORDER BY date
+    </select>
+
+    <!-- 获取司机指定日期范围的订单统计数据（按还车时间，只统计已结单订单，里程>0的订单） -->
+    <select id="selectDailyStatsByDriverId" resultType="java.util.Map">
+        SELECT COUNT(*) as orderCount,
+        COALESCE(SUM(driving_mileage), 0) as totalMileage,
+        COALESCE(SUM(pos_money_total), 0) as totalPosAmount,
+        COALESCE(SUM(pos_cash_amount), 0) as totalCashAmount
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND driving_mileage > 0
+        AND actual_return_time <![CDATA[ >= ]]> #{startTime}
+        AND actual_return_time <![CDATA[ <= ]]> #{endTime}
+    </select>
+
+    <!-- 批量查询指定月份范围的里程（按月分组） -->
+    <select id="sumMileageByDriverIdAndMonthRange" resultType="java.util.Map">
+        SELECT DATE_FORMAT(actual_return_time,'%Y%m') as month,
+        COALESCE(SUM(driving_mileage), 0) as mileage
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') <![CDATA[ >= ]]> #{startMonth}
+        AND DATE_FORMAT(actual_return_time,'%Y%m') <![CDATA[ <= ]]> #{endMonth}
+        GROUP BY DATE_FORMAT(actual_return_time,'%Y%m')
+    </select>
+
+    <!-- 批量查询指定月份范围的POS金额（按月分组） -->
+    <select id="sumPosAmountByDriverIdAndMonthRange" resultType="java.util.Map">
+        SELECT DATE_FORMAT(actual_return_time,'%Y%m') as month,
+        COALESCE(SUM(pos_money_total), 0) as posAmount
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') <![CDATA[ >= ]]> #{startMonth}
+        AND DATE_FORMAT(actual_return_time,'%Y%m') <![CDATA[ <= ]]> #{endMonth}
+        GROUP BY DATE_FORMAT(actual_return_time,'%Y%m')
+    </select>
+
+    <!-- 批量查询指定月份范围的POS次数（按月分组） -->
+    <select id="sumPosCountByDriverIdAndMonthRange" resultType="java.util.Map">
+        SELECT DATE_FORMAT(actual_return_time,'%Y%m') as month,
+        COALESCE(SUM(pos_count), 0) as posCount
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') <![CDATA[ >= ]]> #{startMonth}
+        AND DATE_FORMAT(actual_return_time,'%Y%m') <![CDATA[ <= ]]> #{endMonth}
+        GROUP BY DATE_FORMAT(actual_return_time,'%Y%m')
+    </select>
+
+    <!-- 获取司机指定月份的POS次数和现金次数 -->
+    <select id="sumPosAndCashCountByDriverIdAndMonth" resultType="java.util.Map">
+        SELECT COALESCE(SUM(pos_count), 0) as posCount,
+        COALESCE(SUM(pos_cash_count), 0) as cashCount
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y%m') = #{month}
+    </select>
+
+    <!-- 获取司机所有月份的POS次数和现金次数 -->
+    <select id="sumPosAndCashCountByDriverIdAllMonths" resultType="java.util.Map">
+        SELECT DATE_FORMAT(actual_return_time, '%Y%m') as month,
+        COALESCE(SUM(pos_count), 0) as posCount,
+        COALESCE(SUM(pos_cash_count), 0) as cashCount
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        GROUP BY DATE_FORMAT(actual_return_time, '%Y%m')
+        ORDER BY month DESC
+    </select>
+
+    <!-- 根据条件查询司机租车订单列表（用于导出） -->
+    <select id="selectListByConditions" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+        SELECT o.* FROM driver_vehicle_order o
+        LEFT JOIN driver_user d ON o.driver_id = d.id
+        WHERE 1=1
+        <if test="driverId != null">
+            AND o.driver_id = #{driverId}
+        </if>
+        <if test="orderStatus != null">
+            AND o.order_status = #{orderStatus}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND o.actual_pickup_time <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND o.actual_pickup_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+        <if test="excludeUsernames != null and excludeUsernames.size() > 0">
+            AND d.username NOT IN
+            <foreach collection="excludeUsernames" item="username" open="(" separator="," close=")">
+                #{username}
+            </foreach>
+        </if>
+        ORDER BY o.actual_pickup_time DESC
+    </select>
+
+    <!-- 查询车辆最后一笔运行中订单 -->
+    <select id="selectLastRunningOrderByVehicleId" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+        SELECT * FROM driver_vehicle_order
+        WHERE vehicle_id = #{vehicleId}
+        AND order_status = 0
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 查询司机是否有运行中的订单 -->
+    <select id="selectRunningOrderByDriverId" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+        SELECT * FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 0
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 查询司机在指定车辆上的运行中订单 -->
+    <select id="selectRunningOrderByDriverIdAndVehicleId" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+        SELECT * FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND vehicle_id = #{vehicleId}
+        AND order_status = 0
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 查询未结算的订单（昨天已结单的订单） -->
+    <select id="selectUnsettledOrders" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+        SELECT * FROM driver_vehicle_order
+        WHERE order_status = 1
+        AND DATE(actual_return_time) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+        AND (pos_settle_status IS NULL OR pos_settle_status = 0)
+        ORDER BY actual_return_time DESC
+        LIMIT 100
+    </select>
+
+    <!-- 查询用户最新的一笔订单（含车牌号） -->
+    <select id="selectLatestOrderByDriverId" resultType="com.dr.driver.common.common.dto.response.app.DriverLatestOrderResponse">
+        SELECT
+            o.id as orderId,
+            o.order_no as orderNo,
+            o.actual_pickup_time as actualPickupTime,
+            o.actual_return_time as actualReturnTime,
+            o.driving_mileage as drivingMileage,
+            o.order_status as orderStatus,
+            v.license_plate as licensePlate
+        FROM driver_vehicle_order o
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        WHERE o.driver_id = #{driverId}
+        ORDER BY o.create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 根据车牌号查询最后一笔订单（含车牌号） -->
+    <select id="selectLastOrderByLicensePlate" resultType="com.dr.driver.common.common.dto.response.app.DriverLatestOrderResponse">
+        SELECT
+            o.id as orderId,
+            o.order_no as orderNo,
+            o.actual_pickup_time as actualPickupTime,
+            o.actual_return_time as actualReturnTime,
+            o.driving_mileage as drivingMileage,
+            o.order_status as orderStatus,
+            v.license_plate as licensePlate
+        FROM driver_vehicle_order o
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        WHERE v.license_plate = #{licensePlate}
+        ORDER BY o.create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 查询司机在指定日期范围的每日POS和现金汇总 -->
+    <select id="selectDailyPosAndCashSummaryByDriverId" resultType="java.math.BigDecimal">
+        SELECT SUM(pos_cash_amount)
+        FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND order_status = 1
+        AND DATE_FORMAT(actual_return_time,'%Y-%m-%d') = #{date}
+    </select>
+
+
+    <select id="lastMonthOrderCount" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*)
+        FROM
+        driver_vehicle_order
+        WHERE
+        driver_id = #{driverId}
+        AND order_status = 1
+        AND actual_return_time <![CDATA[ >= ]]> DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+        AND actual_return_time <![CDATA[ < ]]> DATE_FORMAT(CURDATE(), '%Y-%m-01');
+    </select>
+
+    <!-- 获取当月出勤天数（按actual_return_time去重） -->
+    <select id="currentMonthOrderCount" resultType="java.lang.Integer">
+
+        SELECT
+        COUNT(DISTINCT DATE(actual_return_time))
+        FROM
+        driver_vehicle_order
+        WHERE
+        driver_id = #{driverId}
+        AND order_status = 1
+        AND actual_return_time IS NOT NULL
+        AND DATE_FORMAT(actual_return_time, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
+
+    </select>
+
+    <!-- 后台管理分页查询订单列表（含司机用户名和车牌号） -->
+    <select id="selectAdminOrderPageList" resultType="com.dr.driver.common.common.dto.response.AdminOrderResponse">
+        SELECT
+            o.id as id,
+            o.driver_id as driverId,
+            o.vehicle_id as vehicleId,
+            o.order_no as orderNo,
+            o.actual_pickup_time as actualPickupTime,
+            o.actual_return_time as actualReturnTime,
+            o.rental_duration as rentalDuration,
+            o.driving_mileage as drivingMileage,
+            o.order_status as orderStatus,
+            o.total_rent as totalRent,
+            o.payment_status as paymentStatus,
+            o.create_time as createTime,
+            o.update_time as updateTime,
+            o.remarks as remarks,
+            o.pos_money_total as posMoneyTotal,
+            o.pos_count as posCount,
+            o.pos_cash_amount as posCashAmount,
+            o.pos_cash_count as posCashCount,
+            o.has_violation as hasViolation,
+            o.violation_count as violationCount,
+            o.pos_settle_status as posSettleStatus,
+            o.daily_settle_status as dailySettleStatus,
+            v.license_plate as licensePlate,
+            d.username as driverUsername
+        FROM
+            driver_vehicle_order o
+        LEFT JOIN
+            vehicle v ON o.vehicle_id = v.id
+        LEFT JOIN
+            driver_user d ON o.driver_id = d.id
+        <where>
+            <if test="pageDTO.driverUsername != null and pageDTO.driverUsername != ''">
+                AND d.username like concat('%', #{pageDTO.driverUsername}, '%')
+            </if>
+            <if test="pageDTO.licensePlate != null and pageDTO.licensePlate != ''">
+                AND v.license_plate like concat('%', #{pageDTO.licensePlate}, '%')
+            </if>
+            <if test="pageDTO.actualPickupTimeStart != null and pageDTO.actualPickupTimeStart != ''">
+                AND o.actual_pickup_time <![CDATA[ >= ]]> #{pageDTO.actualPickupTimeStart}
+            </if>
+            <if test="pageDTO.actualPickupTimeEnd != null and pageDTO.actualPickupTimeEnd != ''">
+                AND o.actual_pickup_time <![CDATA[ <= ]]> #{pageDTO.actualPickupTimeEnd}
+            </if>
+            <if test="pageDTO.actualReturnTimeStart != null and pageDTO.actualReturnTimeStart != ''">
+                AND o.actual_return_time <![CDATA[ >= ]]> #{pageDTO.actualReturnTimeStart}
+            </if>
+            <if test="pageDTO.actualReturnTimeEnd != null and pageDTO.actualReturnTimeEnd != ''">
+                AND o.actual_return_time <![CDATA[ <= ]]> #{pageDTO.actualReturnTimeEnd}
+            </if>
+            <if test="pageDTO.drivingMileageStart != null">
+                AND o.driving_mileage <![CDATA[ >= ]]> #{pageDTO.drivingMileageStart}
+            </if>
+            <if test="pageDTO.drivingMileageEnd != null">
+                AND o.driving_mileage <![CDATA[ <= ]]> #{pageDTO.drivingMileageEnd}
+            </if>
+            <if test="pageDTO.posCount != null">
+                AND o.pos_count = #{pageDTO.posCount}
+            </if>
+            <if test="pageDTO.posCashAmountStart != null">
+                AND o.pos_cash_amount <![CDATA[ >= ]]> #{pageDTO.posCashAmountStart}
+            </if>
+            <if test="pageDTO.posCashAmountEnd != null">
+                AND o.pos_cash_amount <![CDATA[ <= ]]> #{pageDTO.posCashAmountEnd}
+            </if>
+            <if test="pageDTO.posCashCount != null">
+                AND o.pos_cash_count = #{pageDTO.posCashCount}
+            </if>
+            <if test="pageDTO.posMoneyTotalStart != null">
+                AND o.pos_money_total <![CDATA[ >= ]]> #{pageDTO.posMoneyTotalStart}
+            </if>
+            <if test="pageDTO.posMoneyTotalEnd != null">
+                AND o.pos_money_total <![CDATA[ <= ]]> #{pageDTO.posMoneyTotalEnd}
+            </if>
+            <if test="pageDTO.excludeUsernames != null and pageDTO.excludeUsernames.size() > 0">
+                AND d.username NOT IN
+                <foreach collection="pageDTO.excludeUsernames" item="username" open="(" separator="," close=")">
+                    #{username}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY
+            o.create_time DESC
+    </select>
+
+    <!-- 根据取车时间范围查询订单列表（含司机手机号和车牌号） -->
+    <select id="selectOrdersByPickupTimeRange" resultType="java.util.Map">
+        SELECT
+            o.id as orderId,
+            o.driver_id as driverId,
+            o.vehicle_id as vehicleId,
+            o.order_no as orderNo,
+            d.phone as driverPhone,
+            v.license_plate as licensePlate,
+            o.actual_pickup_time as actualPickupTime,
+            o.actual_return_time as actualReturnTime,
+            o.order_status as orderStatus
+        FROM driver_vehicle_order o
+        LEFT JOIN driver_user d ON o.driver_id = d.id
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        <where>
+            o.actual_pickup_time is not null
+            AND v.license_plate is not null
+            <if test="startPickupTime != null">
+                AND o.actual_pickup_time <![CDATA[ >= ]]> #{startPickupTime}
+            </if>
+            <if test="endPickupTime != null">
+                AND o.actual_pickup_time <![CDATA[ <= ]]> #{endPickupTime}
+            </if>
+            <if test="vehicleId != null">
+                AND o.vehicle_id = #{vehicleId}
+            </if>
+        </where>
+        ORDER BY o.actual_pickup_time DESC
+    </select>
+
+    <!-- 查询订单列表用于导出（关联司机和车辆表） -->
+    <select id="selectListForExport" resultType="java.util.Map">
+        SELECT
+            o.id as id,
+            d.username as driverUsername,
+            d.phone as driverPhone,
+            o.actual_pickup_time as actualPickupTime,
+            o.actual_return_time as actualReturnTime,
+            o.driving_mileage as drivingMileage,
+            o.order_status as orderStatus,
+            o.pos_money_total as posMoneyTotal,
+            o.pos_count as posCount,
+            o.pos_cash_amount as posCashAmount,
+            o.pos_cash_count as posCashCount,
+            v.license_plate as licensePlate
+        FROM driver_vehicle_order o
+        LEFT JOIN driver_user d ON o.driver_id = d.id
+        LEFT JOIN vehicle v ON o.vehicle_id = v.id
+        <where>
+            <if test="driverUsername != null and driverUsername != ''">
+                AND d.username like concat('%', #{driverUsername}, '%')
+            </if>
+            <if test="licensePlate != null and licensePlate != ''">
+                AND v.license_plate like concat('%', #{licensePlate}, '%')
+            </if>
+            <if test="actualPickupTimeStart != null and actualPickupTimeStart != ''">
+                AND o.actual_pickup_time <![CDATA[ >= ]]> #{actualPickupTimeStart}
+            </if>
+            <if test="actualPickupTimeEnd != null and actualPickupTimeEnd != ''">
+                AND o.actual_pickup_time <![CDATA[ <= ]]> #{actualPickupTimeEnd}
+            </if>
+            <if test="actualReturnTimeStart != null and actualReturnTimeStart != ''">
+                AND o.actual_return_time <![CDATA[ >= ]]> #{actualReturnTimeStart}
+            </if>
+            <if test="actualReturnTimeEnd != null and actualReturnTimeEnd != ''">
+                AND o.actual_return_time <![CDATA[ <= ]]> #{actualReturnTimeEnd}
+            </if>
+            <if test="excludeUsernames != null and excludeUsernames.size() > 0">
+                AND d.username NOT IN
+                <foreach collection="excludeUsernames" item="username" open="(" separator="," close=")">
+                    #{username}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY o.actual_pickup_time DESC
+    </select>
+
+    <!-- 数据看板：按日期范围统计订单数据 -->
+    <select id="selectOrderStatsByDateRange" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS orderCount,
+            COALESCE(SUM(o.driving_mileage), 0) AS totalMileage,
+            COALESCE(SUM(o.pos_money_total), 0) AS posRevenue
+        FROM driver_vehicle_order o
+        WHERE DATE(o.actual_pickup_time) <![CDATA[ >= ]]> #{startDate}
+        AND DATE(o.actual_pickup_time) <![CDATA[ <= ]]> #{endDate}
+    </select>
+
+    <!-- 数据看板：订单总计 -->
+    <select id="selectOrderStatsTotal" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS orderCount,
+            COALESCE(SUM(o.driving_mileage), 0) AS totalMileage,
+            COALESCE(SUM(o.pos_money_total), 0) AS posRevenue
+        FROM driver_vehicle_order o
+    </select>
+
+    <!-- 数据看板：按日期统计活跃司机数（有订单的司机） -->
+    <select id="selectActiveDriverCountByDateRange" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT driver_id)
+        FROM driver_vehicle_order
+        WHERE DATE(actual_pickup_time) <![CDATA[ >= ]]> #{startDate}
+        AND DATE(actual_pickup_time) <![CDATA[ <= ]]> #{endDate}
+    </select>
+
+    <!-- 检查司机在该时间区间内是否有重叠订单 -->
+    <select id="selectOverlappingOrders" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+        SELECT * FROM driver_vehicle_order
+        WHERE driver_id = #{driverId}
+        AND (
+            (actual_pickup_time <![CDATA[ < ]]> #{actualReturnTime} AND actual_return_time <![CDATA[ > ]]> #{actualPickupTime})
+            OR (actual_pickup_time <![CDATA[ <= ]]> #{actualPickupTime} AND actual_return_time <![CDATA[ >= ]]> #{actualPickupTime})
+            OR (actual_pickup_time <![CDATA[ <= ]]> #{actualReturnTime} AND actual_return_time <![CDATA[ >= ]]> #{actualReturnTime})
+        )
+    </select>
+
+    <!-- 根据车牌号模糊查询车辆列表 -->
+    <select id="selectVehiclesByLicensePlate" resultType="java.util.Map">
+        SELECT id, license_plate AS licensePlate, vehicle_brand AS vehicleBrand, vehicle_model AS vehicleModel
+        FROM vehicle
+        WHERE license_plate LIKE CONCAT('%', #{licensePlate}, '%')
+        LIMIT 20
+    </select>
+
+</mapper>

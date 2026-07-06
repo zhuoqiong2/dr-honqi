@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dr.driver.service.mapper.DriverRwbSummaryMapper">
+
+    <insert id="atomicInsertIfNotExists" useGeneratedKeys="true" keyProperty="summary.id">
+        INSERT INTO driver_rwb_summary (
+            driver_id, driver_name, driver_phone, calculate_date,
+            mileage_mining_rwb, pos_mining_rwb, battery_swap_reward_rwb,
+            achievement_reward_rwb, continuous_work_bonus_rwb,
+            total_output_rwb, total_income_rwb, level_multiplier, quality_coefficient,
+            last_day_rwb, charge_count, swap_count, charge_amount, swap_amount,
+            mileage, work_count, pos_amount, pos_count, continuous_safe_mileage,
+            synced_rwb_balance,
+            create_time, update_time
+        ) VALUES (
+            #{summary.driverId}, #{summary.driverName}, #{summary.driverPhone}, #{summary.calculateDate},
+            #{summary.mileageMiningRwb}, #{summary.posMiningRwb}, #{summary.batterySwapRewardRwb},
+            #{summary.achievementRewardRwb}, #{summary.continuousWorkBonusRwb},
+            #{summary.totalOutputRwb}, #{summary.totalIncomeRwb}, #{summary.levelMultiplier}, #{summary.qualityCoefficient},
+            #{summary.lastDayRwb}, #{summary.chargeCount}, #{summary.swapCount}, #{summary.chargeAmount}, #{summary.swapAmount},
+            #{summary.mileage}, #{summary.workCount}, #{summary.posAmount}, #{summary.continuousSafeMileage},
+            #{summary.syncedRwbBalance},
+            #{summary.createTime}, #{summary.updateTime}
+        )
+    </insert>
+
+    <update id="atomicSaveOrUpdate">
+        INSERT INTO driver_rwb_summary (
+            driver_id, driver_name, driver_phone, calculate_date,
+            mileage_mining_rwb, pos_mining_rwb, battery_swap_reward_rwb,
+            achievement_reward_rwb, continuous_work_bonus_rwb,
+            total_output_rwb, total_income_rwb, level_multiplier, quality_coefficient,
+            last_day_rwb, charge_count, swap_count, charge_amount, swap_amount,
+            mileage, work_count, pos_amount, pos_count, continuous_safe_mileage,
+            synced_rwb_balance,
+            create_time, update_time
+        ) VALUES (
+            #{summary.driverId}, #{summary.driverName}, #{summary.driverPhone}, #{summary.calculateDate},
+            #{summary.mileageMiningRwb}, #{summary.posMiningRwb}, #{summary.batterySwapRewardRwb},
+            #{summary.achievementRewardRwb}, #{summary.continuousWorkBonusRwb},
+            #{summary.totalOutputRwb}, #{summary.totalIncomeRwb}, #{summary.levelMultiplier}, #{summary.qualityCoefficient},
+            #{summary.lastDayRwb}, #{summary.chargeCount}, #{summary.swapCount}, #{summary.chargeAmount}, #{summary.swapAmount},
+            #{summary.mileage}, #{summary.workCount}, #{summary.posAmount}, #{summary.continuousSafeMileage},
+            #{summary.syncedRwbBalance},
+            #{summary.createTime}, #{summary.updateTime}
+        )
+        ON DUPLICATE KEY UPDATE
+            driver_name = #{summary.driverName},
+            driver_phone = #{summary.driverPhone},
+            mileage_mining_rwb = #{summary.mileageMiningRwb},
+            pos_mining_rwb = #{summary.posMiningRwb},
+            battery_swap_reward_rwb = #{summary.batterySwapRewardRwb},
+            achievement_reward_rwb = #{summary.achievementRewardRwb},
+            continuous_work_bonus_rwb = #{summary.continuousWorkBonusRwb},
+            total_output_rwb = #{summary.totalOutputRwb},
+            total_income_rwb = #{summary.totalIncomeRwb},
+            level_multiplier = #{summary.levelMultiplier},
+            quality_coefficient = #{summary.qualityCoefficient},
+            last_day_rwb = #{summary.lastDayRwb},
+            charge_count = #{summary.chargeCount},
+            swap_count = #{summary.swapCount},
+            charge_amount = #{summary.chargeAmount},
+            swap_amount = #{summary.swapAmount},
+            mileage = #{summary.mileage},
+            work_count = #{summary.workCount},
+            pos_amount = #{summary.posAmount},
+            pos_count = #{summary.posCount},
+            continuous_safe_mileage = #{summary.continuousSafeMileage},
+            synced_rwb_balance = IF(synced_rwb_balance IS NULL OR synced_rwb_balance = 0, #{summary.syncedRwbBalance}, synced_rwb_balance),
+            calc_start_time = #{summary.calcStartTime},
+            calc_end_time = #{summary.calcEndTime},
+            update_time = #{summary.updateTime}
+    </update>
+
+    <!-- 根据司机ID和计算日期查询RWB汇总 -->
+    <select id="selectByDriverIdAndDate" resultType="com.dr.driver.service.entity.DriverRwbSummary">
+        SELECT * FROM driver_rwb_summary
+        WHERE driver_id = #{driverId}
+          AND calculate_date = #{calculateDate}
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+    <!-- 原子占坑：只有synced_rwb_balance为0或NULL时才更新成功 -->
+    <update id="claimSettlement">
+        UPDATE driver_rwb_summary
+        SET synced_rwb_balance = #{syncedRwbBalance},
+            update_time = NOW()
+        WHERE driver_id = #{driverId}
+          AND calculate_date = #{calculateDate}
+          AND (synced_rwb_balance IS NULL OR synced_rwb_balance = 0)
+    </update>
+
+
+    <select id="twoMonthlyStats" resultType="com.dr.driver.common.common.dto.response.app.DriverMonthlyStatsResponse">
+        SELECT
+        rwb.stat_month as statMonth ,
+        rwb.total_pos_amount as totalPosAmount,
+        rwb.total_mileage as totalMileage,
+        rwb.total_work_count as totalWorkCount,
+        ROUND(AVG(score.total_quality_score), 2) AS avgQualityScore
+        FROM (
+        SELECT
+        driver_id,
+        DATE_FORMAT(calculate_date, '%Y-%m') AS stat_month,
+        SUM(pos_amount) AS total_pos_amount,
+        SUM(mileage) AS total_mileage,
+        SUM(work_count) AS total_work_count
+        FROM driver_rwb_summary
+        WHERE driver_id = #{driverId}
+        AND calculate_date <![CDATA[ < ]]> DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        AND calculate_date <![CDATA[ >= ]]> DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 2 MONTH), '%Y-%m-01')
+        GROUP BY driver_id, DATE_FORMAT(calculate_date, '%Y-%m')
+        ) AS rwb
+        INNER JOIN driver_quality_score_summary score
+        ON rwb.driver_id = score.driver_id
+        AND DATE_FORMAT(score.calculate_date, '%Y-%m') = rwb.stat_month
+        GROUP BY rwb.stat_month, rwb.total_pos_amount, rwb.total_mileage, rwb.total_work_count
+        ORDER BY rwb.stat_month DESC;
+    </select>
+
+
+    <select id="toDayStats" resultType="com.dr.driver.common.common.dto.response.app.DriverTodayStatsResponse">
+        SELECT
+        DATE_FORMAT(rwb.calculate_date, '%Y-%m-%d') AS statToday,
+        SUM(rwb.pos_amount) AS totalPosAmount,
+        SUM(rwb.mileage) AS totalMileage,
+        SUM(rwb.work_count) AS totalWorkCount,
+        ROUND(AVG(score.total_quality_score), 2) AS avgQualityScore
+        FROM driver_rwb_summary rwb
+        INNER JOIN driver_quality_score_summary score
+        ON rwb.driver_id = score.driver_id
+        AND rwb.calculate_date = score.calculate_date
+        WHERE rwb.driver_id = #{driverId}
+        AND rwb.calculate_date <![CDATA[ >= ]]> DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        GROUP BY rwb.calculate_date
+        ORDER BY rwb.calculate_date DESC;
+    </select>
+
+    <!-- 查询RWB综合列表（关联素质评分，用于导出） -->
+    <select id="selectListForExport" resultType="java.util.Map">
+        SELECT
+            rwb.id,
+            rwb.driver_id AS driverId,
+            rwb.driver_name AS driverName,
+            rwb.driver_phone AS driverPhone,
+            rwb.calculate_date AS calculateDate,
+            rwb.calc_start_time AS calcStartTime,
+            rwb.calc_end_time AS calcEndTime,
+            rwb.mileage_mining_rwb AS mileageMiningRwb,
+            rwb.pos_mining_rwb AS posMiningRwb,
+            rwb.battery_swap_reward_rwb AS batterySwapRewardRwb,
+            rwb.achievement_reward_rwb AS achievementRewardRwb,
+            rwb.continuous_work_bonus_rwb AS continuousWorkBonusRwb,
+            rwb.total_output_rwb AS totalOutputRwb,
+            rwb.total_income_rwb AS totalIncomeRwb,
+            rwb.level_multiplier AS levelMultiplier,
+            rwb.quality_coefficient AS qualityCoefficient,
+            rwb.last_day_rwb AS lastDayRwb,
+            rwb.charge_count AS chargeCount,
+            rwb.swap_count AS swapCount,
+            rwb.charge_amount AS chargeAmount,
+            rwb.swap_amount AS swapAmount,
+            score.safe_driving_score AS safeDrivingScore,
+            score.car_environment_score AS carEnvironmentScore,
+            score.power_station_score AS powerStationScore,
+            score.attendance_activity_score AS attendanceActivityScore,
+            score.total_quality_score AS totalQualityScore
+        FROM driver_rwb_summary rwb
+        LEFT JOIN driver_quality_score_summary score
+            ON rwb.driver_id = score.driver_id
+            AND rwb.calculate_date = score.calculate_date
+        WHERE rwb.mileage <![CDATA[ > ]]> 0
+        <if test="startDate != null and startDate != ''">
+            AND rwb.calculate_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND rwb.calculate_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        <if test="driverName != null and driverName != ''">
+            AND rwb.driver_name LIKE CONCAT('%', #{driverName}, '%')
+        </if>
+        <if test="excludeUsernames != null and excludeUsernames.size() > 0">
+            AND rwb.driver_name NOT IN
+            <foreach collection="excludeUsernames" item="username" open="(" separator="," close=")">
+                #{username}
+            </foreach>
+        </if>
+        ORDER BY rwb.calculate_date DESC, rwb.id ASC
+    </select>
+
+    <!-- 查询RWB综合分页列表（关联素质评分） -->
+    <select id="selectPageList" resultType="java.util.Map">
+        SELECT
+            rwb.id,
+            rwb.driver_id AS driverId,
+            rwb.driver_name AS driverName,
+            rwb.driver_phone AS driverPhone,
+            rwb.calculate_date AS calculateDate,
+            rwb.calc_start_time AS calcStartTime,
+            rwb.calc_end_time AS calcEndTime,
+            rwb.mileage_mining_rwb AS mileageMiningRwb,
+            rwb.pos_mining_rwb AS posMiningRwb,
+            rwb.battery_swap_reward_rwb AS batterySwapRewardRwb,
+            rwb.achievement_reward_rwb AS achievementRewardRwb,
+            rwb.continuous_work_bonus_rwb AS continuousWorkBonusRwb,
+            rwb.total_output_rwb AS totalOutputRwb,
+            rwb.total_income_rwb AS totalIncomeRwb,
+            rwb.level_multiplier AS levelMultiplier,
+            rwb.quality_coefficient AS qualityCoefficient,
+            rwb.last_day_rwb AS lastDayRwb,
+            rwb.charge_count AS chargeCount,
+            rwb.swap_count AS swapCount,
+            rwb.charge_amount AS chargeAmount,
+            rwb.swap_amount AS swapAmount,
+            rwb.mileage AS mileage,
+            rwb.pos_amount AS posAmount,
+            rwb.pos_count AS posCount,
+            score.safe_driving_score AS safeDrivingScore,
+            score.car_environment_score AS carEnvironmentScore,
+            score.power_station_score AS powerStationScore,
+            score.attendance_activity_score AS attendanceActivityScore,
+            score.total_quality_score AS totalQualityScore
+        FROM driver_rwb_summary rwb
+        LEFT JOIN driver_quality_score_summary score
+            ON rwb.driver_id = score.driver_id
+            AND rwb.calculate_date = score.calculate_date
+        WHERE rwb.mileage <![CDATA[ > ]]> 0
+        <if test="startDate != null and startDate != ''">
+            AND rwb.calculate_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND rwb.calculate_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        <if test="driverName != null and driverName != ''">
+            AND rwb.driver_name LIKE CONCAT('%', #{driverName}, '%')
+        </if>
+        <if test="excludeUsernames != null and excludeUsernames.size() > 0">
+            AND rwb.driver_name NOT IN
+            <foreach collection="excludeUsernames" item="username" open="(" separator="," close=")">
+                #{username}
+            </foreach>
+        </if>
+        ORDER BY rwb.calculate_date DESC, rwb.id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 查询RWB综合分页列表（返回实体，用于列表接口） -->
+    <select id="selectPageListEntity" resultType="com.dr.driver.service.entity.DriverRwbSummary">
+        SELECT rwb.*
+        FROM driver_rwb_summary rwb
+        WHERE rwb.mileage <![CDATA[ > ]]> 0
+        <if test="startDate != null and startDate != ''">
+            AND rwb.calculate_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND rwb.calculate_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        <if test="driverName != null and driverName != ''">
+            AND rwb.driver_name LIKE CONCAT('%', #{driverName}, '%')
+        </if>
+        <if test="excludeUsernames != null and excludeUsernames.size() > 0">
+            AND rwb.driver_name NOT IN
+            <foreach collection="excludeUsernames" item="username" open="(" separator="," close=")">
+                #{username}
+            </foreach>
+        </if>
+        ORDER BY rwb.calculate_date DESC, rwb.id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 查询RWB综合总数（关联素质评分） -->
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*)
+        FROM driver_rwb_summary rwb
+        WHERE rwb.mileage <![CDATA[ > ]]> 0
+        <if test="startDate != null and startDate != ''">
+            AND rwb.calculate_date <![CDATA[ >= ]]> #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND rwb.calculate_date <![CDATA[ <= ]]> #{endDate}
+        </if>
+        <if test="driverName != null and driverName != ''">
+            AND rwb.driver_name LIKE CONCAT('%', #{driverName}, '%')
+        </if>
+        <if test="excludeUsernames != null and excludeUsernames.size() > 0">
+            AND rwb.driver_name NOT IN
+            <foreach collection="excludeUsernames" item="username" open="(" separator="," close=")">
+                #{username}
+            </foreach>
+        </if>
+    </select>
+<!-- 数据看板：按日期范围统计RWB数据 -->
+    <select id="selectRwbStatsByDateRange" resultType="java.util.Map">
+        SELECT
+            COALESCE(SUM(mileage_mining_rwb), 0) AS mileageMining,
+            COALESCE(SUM(pos_mining_rwb), 0) AS posMining,
+            COALESCE(SUM(battery_swap_reward_rwb), 0) AS batterySwapReward,
+            COALESCE(SUM(achievement_reward_rwb), 0) AS achievementReward,
+            COALESCE(SUM(total_output_rwb), 0) AS totalOutput
+        FROM driver_rwb_summary
+        WHERE calculate_date <![CDATA[ >= ]]> #{startDate}
+        AND calculate_date <![CDATA[ <= ]]> #{endDate}
+    </select>
+
+    <!-- 数据看板：RWB总计 -->
+    <select id="selectRwbStatsTotal" resultType="java.util.Map">
+        SELECT
+            COALESCE(SUM(mileage_mining_rwb), 0) AS mileageMining,
+            COALESCE(SUM(pos_mining_rwb), 0) AS posMining,
+            COALESCE(SUM(battery_swap_reward_rwb), 0) AS batterySwapReward,
+            COALESCE(SUM(achievement_reward_rwb), 0) AS achievementReward,
+            COALESCE(SUM(total_output_rwb), 0) AS totalOutput
+        FROM driver_rwb_summary
+    </select>
+</mapper>
