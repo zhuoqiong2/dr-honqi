@@ -16,6 +16,9 @@ out/
 Thumbs.db
 
 # Docker
+Dockerfile*
+docker-compose*.yml
+mysql-*.sql
 *.jar
 
 # Test
