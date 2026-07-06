@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverFreeKwhCouponMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverFreeKwhCouponMapper">
 
-    <select id="selectByIdAndCouponId" resultType="com.dr.driver.service.entity.DriverFreeKwhCoupon">
+    <select id="selectByIdAndCouponId" resultType="com.dr.honqi.service.entity.DriverFreeKwhCoupon">
         SELECT * FROM driver_free_kwh_coupon
         WHERE id = #{id} AND coupon_id = #{couponId}
         LIMIT 1
     </select>
 
-    <select id="selectByCouponId" resultType="com.dr.driver.service.entity.DriverFreeKwhCoupon">
+    <select id="selectByCouponId" resultType="com.dr.honqi.service.entity.DriverFreeKwhCoupon">
         SELECT * FROM driver_free_kwh_coupon
         WHERE coupon_id = #{couponId}
         LIMIT 1

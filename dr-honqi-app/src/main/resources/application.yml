@@ -1,7 +1,7 @@
 # 主配置：所有环境共享
 spring:
   profiles:
-    active: test,app  # 默认激活测试环境，部署时通过命令行修改（如 --spring.profiles.active=prod）
+    active: dev,app  # 默认激活开发环境
   application:
     name: driver_app  # 应用名称（用于服务注册、日志标识等）
   servlet:

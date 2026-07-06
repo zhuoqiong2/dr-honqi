@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.AchievementProgressMapper">
+<mapper namespace="com.dr.honqi.service.mapper.AchievementProgressMapper">
 
-    <select id="getByUserId" resultType="com.dr.driver.service.entity.AchievementProgress">
+    <select id="getByUserId" resultType="com.dr.honqi.service.entity.AchievementProgress">
         SELECT * FROM achievement_progress
         WHERE driver_id = #{userId}
         ORDER BY status DESC, achievement_code
     </select>
 
-    <select id="getByUserIdAndCode" resultType="com.dr.driver.service.entity.AchievementProgress">
+    <select id="getByUserIdAndCode" resultType="com.dr.honqi.service.entity.AchievementProgress">
         SELECT * FROM achievement_progress
         WHERE driver_id = #{userId} AND achievement_code = #{achievementCode}
         LIMIT 1

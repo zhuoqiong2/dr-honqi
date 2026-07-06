@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverFreeDayPurchaseMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverFreeDayPurchaseMapper">
 
     <!-- 查询用户可用免租天数 -->
     <!-- 查询用户可用免租天数 -->
@@ -11,7 +11,7 @@
     </select>
 
     <!-- 查询用户当月购买记录 -->
-    <select id="selectByDriverIdAndMonth" resultType="com.dr.driver.service.entity.DriverFreeDayPurchase">
+    <select id="selectByDriverIdAndMonth" resultType="com.dr.honqi.service.entity.DriverFreeDayPurchase">
         SELECT
             id,
             driver_id as driverId,
@@ -28,7 +28,7 @@
     </select>
 
     <!-- 检查用户当月是否已购买该等级 -->
-    <select id="selectByDriverIdAndMonthAndLevel" resultType="com.dr.driver.service.entity.DriverFreeDayPurchase">
+    <select id="selectByDriverIdAndMonthAndLevel" resultType="com.dr.honqi.service.entity.DriverFreeDayPurchase">
         SELECT id
         FROM driver_free_day_purchase
         WHERE driver_id = #{driverId} AND purchase_month = #{purchaseMonth} AND day_level = #{dayLevel}

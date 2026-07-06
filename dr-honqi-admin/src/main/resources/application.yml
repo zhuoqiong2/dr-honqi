@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: test,admin
+    active: dev,admin
   application:
     name: driver_admin
   servlet:

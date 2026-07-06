@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverVehicleOrderMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverVehicleOrderMapper">
 
     <!-- 分页查询用户订单列表（带查询条件） -->
     <select id="selectOrderPageList" parameterType="java.lang.Long" resultType="java.util.Map">
@@ -111,7 +111,7 @@
 
     <!-- 查询所有运行中或已结单但未结算的订单及其车辆信息 -->
     <select id="selectAllOrdersWithVehicleInfoByOrderStatus"
-            resultType="com.dr.driver.service.entity.OrderWithVehicleInfo">
+            resultType="com.dr.honqi.service.entity.OrderWithVehicleInfo">
         SELECT
         o.id AS orderId,
         o.order_no AS orderNo,
@@ -132,7 +132,7 @@
     </select>
 
     <!-- 查询已结单但未结算的订单 -->
-    <select id="selectUnsettledOrdersWithVehicleInfo" resultType="com.dr.driver.service.entity.OrderWithVehicleInfo">
+    <select id="selectUnsettledOrdersWithVehicleInfo" resultType="com.dr.honqi.service.entity.OrderWithVehicleInfo">
         SELECT
         o.id AS orderId,
         o.order_no AS orderNo,
@@ -151,7 +151,7 @@
     </select>
 
     <!-- 根据条件查询订单及其车辆信息 -->
-    <select id="selectOrdersByConditions" resultType="com.dr.driver.service.entity.OrderWithVehicleInfo">
+    <select id="selectOrdersByConditions" resultType="com.dr.honqi.service.entity.OrderWithVehicleInfo">
         SELECT
         o.id AS orderId,
         o.order_no AS orderNo,
@@ -405,7 +405,7 @@
     </select>
 
     <!-- 根据条件查询司机租车订单列表（用于导出） -->
-    <select id="selectListByConditions" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+    <select id="selectListByConditions" resultType="com.dr.honqi.service.entity.DriverVehicleOrder">
         SELECT o.* FROM driver_vehicle_order o
         LEFT JOIN driver_user d ON o.driver_id = d.id
         WHERE 1=1
@@ -431,7 +431,7 @@
     </select>
 
     <!-- 查询车辆最后一笔运行中订单 -->
-    <select id="selectLastRunningOrderByVehicleId" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+    <select id="selectLastRunningOrderByVehicleId" resultType="com.dr.honqi.service.entity.DriverVehicleOrder">
         SELECT * FROM driver_vehicle_order
         WHERE vehicle_id = #{vehicleId}
         AND order_status = 0
@@ -440,7 +440,7 @@
     </select>
 
     <!-- 查询司机是否有运行中的订单 -->
-    <select id="selectRunningOrderByDriverId" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+    <select id="selectRunningOrderByDriverId" resultType="com.dr.honqi.service.entity.DriverVehicleOrder">
         SELECT * FROM driver_vehicle_order
         WHERE driver_id = #{driverId}
         AND order_status = 0
@@ -449,7 +449,7 @@
     </select>
 
     <!-- 查询司机在指定车辆上的运行中订单 -->
-    <select id="selectRunningOrderByDriverIdAndVehicleId" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+    <select id="selectRunningOrderByDriverIdAndVehicleId" resultType="com.dr.honqi.service.entity.DriverVehicleOrder">
         SELECT * FROM driver_vehicle_order
         WHERE driver_id = #{driverId}
         AND vehicle_id = #{vehicleId}
@@ -459,7 +459,7 @@
     </select>
 
     <!-- 查询未结算的订单（昨天已结单的订单） -->
-    <select id="selectUnsettledOrders" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+    <select id="selectUnsettledOrders" resultType="com.dr.honqi.service.entity.DriverVehicleOrder">
         SELECT * FROM driver_vehicle_order
         WHERE order_status = 1
         AND DATE(actual_return_time) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
@@ -469,7 +469,7 @@
     </select>
 
     <!-- 查询用户最新的一笔订单（含车牌号） -->
-    <select id="selectLatestOrderByDriverId" resultType="com.dr.driver.common.common.dto.response.app.DriverLatestOrderResponse">
+    <select id="selectLatestOrderByDriverId" resultType="com.dr.honqi.common.common.dto.response.app.DriverLatestOrderResponse">
         SELECT
             o.id as orderId,
             o.order_no as orderNo,
@@ -486,7 +486,7 @@
     </select>
 
     <!-- 根据车牌号查询最后一笔订单（含车牌号） -->
-    <select id="selectLastOrderByLicensePlate" resultType="com.dr.driver.common.common.dto.response.app.DriverLatestOrderResponse">
+    <select id="selectLastOrderByLicensePlate" resultType="com.dr.honqi.common.common.dto.response.app.DriverLatestOrderResponse">
         SELECT
             o.id as orderId,
             o.order_no as orderNo,
@@ -540,7 +540,7 @@
     </select>
 
     <!-- 后台管理分页查询订单列表（含司机用户名和车牌号） -->
-    <select id="selectAdminOrderPageList" resultType="com.dr.driver.common.common.dto.response.AdminOrderResponse">
+    <select id="selectAdminOrderPageList" resultType="com.dr.honqi.common.common.dto.response.AdminOrderResponse">
         SELECT
             o.id as id,
             o.driver_id as driverId,
@@ -733,7 +733,7 @@
     </select>
 
     <!-- 检查司机在该时间区间内是否有重叠订单 -->
-    <select id="selectOverlappingOrders" resultType="com.dr.driver.service.entity.DriverVehicleOrder">
+    <select id="selectOverlappingOrders" resultType="com.dr.honqi.service.entity.DriverVehicleOrder">
         SELECT * FROM driver_vehicle_order
         WHERE driver_id = #{driverId}
         AND (

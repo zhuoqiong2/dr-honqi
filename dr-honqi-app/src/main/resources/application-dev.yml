@@ -1,6 +1,6 @@
 server:
   address: 0.0.0.0
-  port: 5001
+  port: 9001
   servlet:
     context-path: /app
 
@@ -15,7 +15,7 @@ spring:
   # 数据库配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/dr_honqi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3307/dr_honqi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: 123456
     hikari:
@@ -33,7 +33,7 @@ spring:
   redis:
     host: localhost
     port: 6379
-    password: Dragonrise6829
+    password: 123456
     database: 0
     timeout: 30000ms
     lettuce:

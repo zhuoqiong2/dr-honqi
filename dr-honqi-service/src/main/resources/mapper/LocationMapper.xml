@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.LocationMapper">
+<mapper namespace="com.dr.honqi.service.mapper.LocationMapper">
 
     <!-- 查询所有启用的地点 -->
-    <select id="selectActiveLocations" resultType="com.dr.driver.service.entity.Location">
+    <select id="selectActiveLocations" resultType="com.dr.honqi.service.entity.Location">
         SELECT * FROM locations
         WHERE is_active = 1
         ORDER BY type, name
     </select>
 
     <!-- 根据类型查询地点 -->
-    <select id="selectByType" resultType="com.dr.driver.service.entity.Location">
+    <select id="selectByType" resultType="com.dr.honqi.service.entity.Location">
         SELECT * FROM locations
         WHERE is_active = 1
         AND type = #{type}

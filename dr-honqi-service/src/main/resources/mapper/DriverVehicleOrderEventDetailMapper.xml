@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverVehicleOrderEventDetailMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverVehicleOrderEventDetailMapper">
 
     <!-- 根据原始订单ID和分割日期查询记录 -->
-    <select id="selectByOrderIdAndSplitDate" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+    <select id="selectByOrderIdAndSplitDate" resultType="com.dr.honqi.service.entity.DriverVehicleOrderEventDetail">
         SELECT
             id,
             original_order_id AS originalOrderId,
@@ -30,7 +30,7 @@
     </select>
 
     <!-- 批量查询指定订单的记录 -->
-    <select id="selectByOrderIds" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+    <select id="selectByOrderIds" resultType="com.dr.honqi.service.entity.DriverVehicleOrderEventDetail">
         SELECT
             id,
             original_order_id AS originalOrderId,
@@ -58,7 +58,7 @@
     </select>
 
     <!-- 查询指定日期范围的记录 -->
-    <select id="selectByDateRange" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+    <select id="selectByDateRange" resultType="com.dr.honqi.service.entity.DriverVehicleOrderEventDetail">
         SELECT
             id,
             original_order_id AS originalOrderId,
@@ -93,7 +93,7 @@
     </select>
 
     <!-- 查询指定日期范围待结算的记录 -->
-    <select id="selectPendingByDateRange" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+    <select id="selectPendingByDateRange" resultType="com.dr.honqi.service.entity.DriverVehicleOrderEventDetail">
         SELECT
             id,
             original_order_id AS originalOrderId,
@@ -135,7 +135,7 @@
     </select>
 
     <!-- 根据开始时间和结束时间查询记录 -->
-    <select id="selectByTimeRange" resultType="com.dr.driver.service.entity.DriverVehicleOrderEventDetail">
+    <select id="selectByTimeRange" resultType="com.dr.honqi.service.entity.DriverVehicleOrderEventDetail">
         SELECT
             d.id,
             d.original_order_id AS originalOrderId,

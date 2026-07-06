@@ -13,7 +13,7 @@ spring:
     name: driver_admin
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/dragonrise_driver_centre?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://127.0.0.1:3307/dr_honqi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: 12345678
     hikari:
@@ -76,7 +76,7 @@ management:
 
 admin:
   jwt:
-    secret: ${ADMIN_JWT_SECRET:Dragonrise6829ADMIN6829Dragonrise6829ADMIN6829Dragonrise6829}
+    secret: ${ADMIN_JWT_SECRET:Dragonrise6829ADMIN6829Dragonrise6829Dragonrise6829ADMIN6829Dragonrise}
     secret-key-id: ${ADMIN_JWT_KEY_ID:default}
     algorithm: HS512
     access-token-expire-time: 28800000

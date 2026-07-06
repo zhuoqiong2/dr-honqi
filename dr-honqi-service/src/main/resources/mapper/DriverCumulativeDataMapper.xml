@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverCumulativeDataMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverCumulativeDataMapper">
 
     <!-- 原子插入或更新累计数据（使用INSERT ON DUPLICATE KEY UPDATE） -->
     <update id="atomicSaveOrUpdate">

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverRwaFaceComparisonRecordMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverRwaFaceComparisonRecordMapper">
 
     <!-- 批量检查多个司机指定日期范围是否有人脸识别记录 -->
     <select id="batchHasFaceRecognitionByDriverIdsAndDateRange" resultType="java.util.Map">

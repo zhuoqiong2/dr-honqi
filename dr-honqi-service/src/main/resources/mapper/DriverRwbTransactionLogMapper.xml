@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverRwbTransactionLogMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverRwbTransactionLogMapper">
 
     <!-- 查询RWB账变记录分页列表 -->
-    <select id="selectPageList" resultType="com.dr.driver.service.entity.DriverRwbTransactionLog">
+    <select id="selectPageList" resultType="com.dr.honqi.service.entity.DriverRwbTransactionLog">
         SELECT
             t.id,
             t.driver_id AS driverId,

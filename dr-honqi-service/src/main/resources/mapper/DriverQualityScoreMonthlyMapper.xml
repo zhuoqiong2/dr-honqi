@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverQualityScoreMonthlyMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverQualityScoreMonthlyMapper">
 
     <!-- 分页查询月度素质评分（连表查询司机用户名） -->
-    <select id="selectPageWithDriver" resultType="com.dr.driver.common.common.dto.DriverQualityScoreMonthlyDTO">
+    <select id="selectPageWithDriver" resultType="com.dr.honqi.common.common.dto.DriverQualityScoreMonthlyDTO">
         SELECT
             m.id,
             m.driver_id AS driverId,

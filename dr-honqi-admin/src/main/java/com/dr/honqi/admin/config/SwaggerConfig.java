@@ -25,7 +25,7 @@ public class SwaggerConfig {
                                 .scheme("bearer")
                                 .bearerFormat("JWT")))
                 .info(new Info()
-                        .title("龙昇红旗大使 API")
+                        .title("龙昇红旗大使管理后台")
                         .description("龙昇红旗大使管理后台，包含用户管理、角色管理、菜单管理、权限管理等功能。\n" +
                                 "**API版本**: v1\n" +
                                 "**认证方式**: JWT Token\n" +

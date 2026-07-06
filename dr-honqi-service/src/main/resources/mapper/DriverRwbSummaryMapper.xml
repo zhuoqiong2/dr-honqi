@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverRwbSummaryMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverRwbSummaryMapper">
 
     <insert id="atomicInsertIfNotExists" useGeneratedKeys="true" keyProperty="summary.id">
         INSERT INTO driver_rwb_summary (
@@ -73,7 +73,7 @@
     </update>
 
     <!-- 根据司机ID和计算日期查询RWB汇总 -->
-    <select id="selectByDriverIdAndDate" resultType="com.dr.driver.service.entity.DriverRwbSummary">
+    <select id="selectByDriverIdAndDate" resultType="com.dr.honqi.service.entity.DriverRwbSummary">
         SELECT * FROM driver_rwb_summary
         WHERE driver_id = #{driverId}
           AND calculate_date = #{calculateDate}
@@ -92,7 +92,7 @@
     </update>
 
 
-    <select id="twoMonthlyStats" resultType="com.dr.driver.common.common.dto.response.app.DriverMonthlyStatsResponse">
+    <select id="twoMonthlyStats" resultType="com.dr.honqi.common.common.dto.response.app.DriverMonthlyStatsResponse">
         SELECT
         rwb.stat_month as statMonth ,
         rwb.total_pos_amount as totalPosAmount,
@@ -120,7 +120,7 @@
     </select>
 
 
-    <select id="toDayStats" resultType="com.dr.driver.common.common.dto.response.app.DriverTodayStatsResponse">
+    <select id="toDayStats" resultType="com.dr.honqi.common.common.dto.response.app.DriverTodayStatsResponse">
         SELECT
         DATE_FORMAT(rwb.calculate_date, '%Y-%m-%d') AS statToday,
         SUM(rwb.pos_amount) AS totalPosAmount,
@@ -246,7 +246,7 @@
     </select>
 
     <!-- 查询RWB综合分页列表（返回实体，用于列表接口） -->
-    <select id="selectPageListEntity" resultType="com.dr.driver.service.entity.DriverRwbSummary">
+    <select id="selectPageListEntity" resultType="com.dr.honqi.service.entity.DriverRwbSummary">
         SELECT rwb.*
         FROM driver_rwb_summary rwb
         WHERE rwb.mileage <![CDATA[ > ]]> 0

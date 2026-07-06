@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.VehicleChargeMapper">
+<mapper namespace="com.dr.honqi.service.mapper.VehicleChargeMapper">
 
     <!-- 根据orderId查询是否存在 -->
     <select id="countByOrderId" resultType="java.lang.Integer">
@@ -164,7 +164,7 @@
     </select>
 
     <!-- 根据条件查询车辆充电记录列表（用于导出） -->
-    <select id="selectListByConditions" resultType="com.dr.driver.service.entity.VehicleCharge">
+    <select id="selectListByConditions" resultType="com.dr.honqi.service.entity.VehicleCharge">
         SELECT * FROM vehicle_charge
         WHERE 1=1
         <if test="driverId != null">
@@ -252,7 +252,7 @@
     </select>
 
     <!-- 根据charge_date范围查询换电数据 -->
-    <select id="selectListByChargeDateRange" resultType="com.dr.driver.service.entity.VehicleCharge">
+    <select id="selectListByChargeDateRange" resultType="com.dr.honqi.service.entity.VehicleCharge">
         SELECT * FROM vehicle_charge
         WHERE 1=1
         <if test="startDate != null and startDate != ''">

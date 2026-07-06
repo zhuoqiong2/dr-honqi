@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.dr.driver.service.mapper.DriverFreeDayConfigMapper">
+<mapper namespace="com.dr.honqi.service.mapper.DriverFreeDayConfigMapper">
 
     <!-- 查询启用的配置列表 -->
-    <select id="selectActiveList" resultType="com.dr.driver.service.entity.DriverFreeDayConfig">
+    <select id="selectActiveList" resultType="com.dr.honqi.service.entity.DriverFreeDayConfig">
         SELECT
             id,
             day_level as dayLevel,
@@ -19,7 +19,7 @@
     </select>
 
     <!-- 根据等级查询配置 -->
-    <select id="selectByLevel" resultType="com.dr.driver.service.entity.DriverFreeDayConfig">
+    <select id="selectByLevel" resultType="com.dr.honqi.service.entity.DriverFreeDayConfig">
         SELECT
             id,
             day_level as dayLevel,
@@ -32,7 +32,7 @@
     </select>
 
     <!-- 根据ID查询配置 -->
-    <select id="selectById" resultType="com.dr.driver.service.entity.DriverFreeDayConfig">
+    <select id="selectById" resultType="com.dr.honqi.service.entity.DriverFreeDayConfig">
         SELECT
             id,
             day_level as dayLevel,
