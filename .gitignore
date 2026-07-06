@@ -27,5 +27,9 @@ mysql-*.sql
 # Config/Opt
 opt/
 
+# Local scripts
+sql/
+face-recognition-service/
+
 # Test
 test/
