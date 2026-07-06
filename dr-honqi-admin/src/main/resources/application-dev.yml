@@ -51,7 +51,7 @@ spring:
 # 日志配置
 logging:
   level:
-    com.dr.driver: DEBUG
+    com.dr.honqi: DEBUG
     org.springframework.web: INFO
     org.springframework.security: INFO
   file:
@@ -88,7 +88,7 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: method
-  packages-to-scan: com.dr.driver.admin.controller
+  packages-to-scan: com.dr.honqi.admin.controller
 
 upload:
   api:

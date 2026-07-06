@@ -15,9 +15,9 @@ spring:
   # 数据库配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://dr-honqi-mysql:3306/dragonrise_driver_centre?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: driver
-    password: 12345678
+    url: jdbc:mysql://localhost:3306/dr_honqi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
     hikari:
       maximum-pool-size: 50
       minimum-idle: 10
@@ -31,7 +31,7 @@ spring:
       - org.redisson.spring.starter.RedissonAutoConfiguration
   # Redis配置
   redis:
-    host: dr-honqi-redis
+    host: localhost
     port: 6379
     password: Dragonrise6829
     database: 0
@@ -55,7 +55,7 @@ spring:
 # 日志配置
 logging:
   level:
-    com.dr.driver: DEBUG
+    com.dr.honqi: DEBUG
     org.springframework.web: INFO
     org.springframework.security: INFO
   file:
@@ -110,7 +110,7 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: method
-  packages-to-scan: com.dr.driver.app.controller
+  packages-to-scan: com.dr.honqi.app.controller
 
 # Python人脸识别服务配置
 python:
