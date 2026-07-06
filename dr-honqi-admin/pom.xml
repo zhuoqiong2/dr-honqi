@@ -3,9 +3,10 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.dr.driver</groupId>
-        <artifactId>dr-honqi-centre</artifactId>
+        <groupId>com.dr.honqi</groupId>
+        <artifactId>dr-honqi</artifactId>
         <version>1.0-SNAPSHOT</version>
+        <relativePath>..</relativePath>
     </parent>
 
     <artifactId>dr-honqi-admin</artifactId>
@@ -116,14 +117,14 @@
 
         <!-- 依赖 service 模块 -->
         <dependency>
-            <groupId>com.dr.driver</groupId>
+            <groupId>com.dr.honqi</groupId>
             <artifactId>dr-honqi-service</artifactId>
             <version>${project.version}</version>
         </dependency>
 
         <!-- 依赖 common 模块 -->
         <dependency>
-            <groupId>com.dr.driver</groupId>
+            <groupId>com.dr.honqi</groupId>
             <artifactId>dr-honqi-common</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
