@@ -14,7 +14,7 @@ import com.dr.honqi.service.schedule.TaskExecutor;
 import com.dr.honqi.service.schedule.TaskResult;
 import com.dr.honqi.service.service.DriverVehicleOrderEventDetailService;
 import com.dr.honqi.service.service.DriverVehicleOrderService;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,7 @@ public class PosSettleTaskExecutor implements TaskExecutor {
 
     private final AppVidTxnStrategy appVidTxnStrategy;
     private final AppPosMeterStrategy appPosMeterStrategy;
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final DriverVehicleOrderEventDetailService driverVehicleOrderEventDetailService;
     private final DriverVehicleOrderService driverVehicleOrderService;
 

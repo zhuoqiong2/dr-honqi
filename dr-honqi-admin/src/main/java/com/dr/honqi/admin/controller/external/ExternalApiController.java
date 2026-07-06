@@ -7,12 +7,12 @@ import com.dr.honqi.common.common.dto.request.admin.AdminLoginRequest;
 import com.dr.honqi.common.common.dto.request.external.ExternalOrderRequest;
 import com.dr.honqi.common.common.util.PasswordEncoderUtil;
 import com.dr.honqi.service.entity.DriverVehicleOrderEventDetail;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.entity.VehicleCharge;
 import com.dr.honqi.service.entity.admin.SysUser;
 import com.dr.honqi.service.mapper.DriverVehicleOrderEventDetailMapper;
 import com.dr.honqi.service.mapper.VehicleChargeMapper;
-import com.dr.honqi.service.mapper.VehicleMapper;
+import com.dr.honqi.service.mapper.VehicleHonqiMapper;
 import com.dr.honqi.service.service.SysUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,7 +47,7 @@ public class ExternalApiController {
     private final AdminJwtConfig adminJwtConfig;
     private final SysUserService sysUserService;
     private final DriverVehicleOrderEventDetailMapper driverVehicleOrderEventDetailMapper;
-    private final VehicleMapper vehicleMapper;
+    private final VehicleHonqiMapper vehicleMapper;
     private final VehicleChargeMapper vehicleChargeMapper;
     @Qualifier("adminRedisTemplate")
     private final RedisTemplate<String, Object> redisTemplate;
@@ -103,8 +103,8 @@ public class ExternalApiController {
             LocalDateTime endDateTime = endDate.atTime(LocalTime.MAX);
 
             // 查询车辆ID
-            Vehicle vehicle = vehicleMapper.selectOne(
-                    new QueryWrapper<Vehicle>().eq("license_plate", request.getVid()));
+            VehicleHonqi vehicle = vehicleMapper.selectOne(
+                    new QueryWrapper<VehicleHonqi>().eq("license_plate", request.getVid()));
             if (vehicle == null) {
                 return ApiResult.fail(400, "车牌号不存在");
             }

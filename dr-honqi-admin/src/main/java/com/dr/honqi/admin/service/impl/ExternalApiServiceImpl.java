@@ -4,9 +4,9 @@ import cn.hutool.core.util.IdUtil;
 import com.dr.honqi.common.common.dto.request.admin.AddVehicleRequest;
 import com.dr.honqi.common.common.dto.response.admin.AddVehicleResponse;
 import com.dr.honqi.admin.service.ExternalApiService;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.entity.VehicleOwner;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import com.dr.honqi.service.service.VehicleOwnerService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +24,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ExternalApiServiceImpl implements ExternalApiService {
 
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final VehicleOwnerService vehicleOwnerService;
 
     /**
@@ -59,9 +59,8 @@ public class ExternalApiServiceImpl implements ExternalApiService {
             }
 
             // 2. 创建车辆信息
-            Vehicle vehicle = new Vehicle();
-            vehicle.setOwnerId(ownerId); // 使用之前生成的车主ID
-            vehicle.setShopId(0L); // 临时设置为0，后续可以根据实际情况更新
+            VehicleHonqi vehicle = new VehicleHonqi();
+            // 新的表结构没有 ownerId 和 shopId 字段
             vehicle.setLicensePlate(request.getLicensePlate() != null ? (request.getLicensePlate().length() > 10 ? request.getLicensePlate().substring(0, 10) : request.getLicensePlate()) : "");
             vehicle.setVehicleStatus(0); // 初始状态：可租
             vehicle.setCreateTime(LocalDateTime.now());

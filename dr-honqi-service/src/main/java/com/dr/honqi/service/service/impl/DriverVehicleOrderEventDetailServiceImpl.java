@@ -12,7 +12,7 @@ import com.dr.honqi.service.entity.DriverLevelConfig;
 import com.dr.honqi.service.entity.DriverRwbCalcRuleConfig;
 import com.dr.honqi.service.entity.DriverVehicleOrder;
 import com.dr.honqi.service.entity.DriverVehicleOrderEventDetail;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.mapper.DriverVehicleOrderEventDetailMapper;
 import com.dr.honqi.service.mapper.DriverVehicleOrderMapper;
 import com.dr.honqi.service.schedule.util.TokenUtil;
@@ -44,7 +44,7 @@ public class DriverVehicleOrderEventDetailServiceImpl extends ServiceImpl<Driver
     private final DriverVehicleOrderEventDetailMapper driverVehicleOrderEventDetailMapper;
     private final DriverVehicleOrderMapper driverVehicleOrderMapper;
     private final DriverVehicleOrderService driverVehicleOrderService;
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final DriverRwbCalcRuleConfigService rwbCalcRuleConfigService;
     private final DriverLevelConfigService levelConfigService;
     private final DriverUserService driverUserService;
@@ -438,7 +438,7 @@ public class DriverVehicleOrderEventDetailServiceImpl extends ServiceImpl<Driver
      */
     private String getLicensePlateByVehicleId(Long vehicleId) {
         try {
-            Vehicle vehicle = vehicleService.getById(vehicleId);
+            VehicleHonqi vehicle = vehicleService.getById(vehicleId);
             return vehicle != null ? vehicle.getLicensePlate() : null;
         } catch (Exception e) {
             log.error("获取车辆 {} 车牌号失败: {}", vehicleId, e.getMessage(), e);

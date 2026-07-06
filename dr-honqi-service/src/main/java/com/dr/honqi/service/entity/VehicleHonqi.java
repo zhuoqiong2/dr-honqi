@@ -23,7 +23,7 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 @TableName("vehicle_honqi")
 @Schema(description = "车辆信息表")
-public class Vehicle implements Serializable {
+public class VehicleHonqi implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

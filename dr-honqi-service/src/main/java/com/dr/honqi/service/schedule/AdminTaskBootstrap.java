@@ -166,7 +166,7 @@ public class AdminTaskBootstrap {
 
         // 注册App车辆信息同步任务执行器
         BjbVehicleInfoTaskExecutor bjbVehicleInfoTaskExecutor = new BjbVehicleInfoTaskExecutor(
-                applicationContext.getBean(VehicleService.class),
+                applicationContext.getBean(VehicleHonqiService.class),
                 applicationContext.getBean(AppViewVehicleStrategy.class)
         );
         TaskExecutorFactory.registerExecutor("BJB_VEHICLE_INFO", bjbVehicleInfoTaskExecutor);
@@ -195,7 +195,7 @@ public class AdminTaskBootstrap {
                 applicationContext.getBean(FaceRecognitionService.class),
                 applicationContext.getBean(DriverUserService.class),
                 applicationContext.getBean(DriverRwaFaceComparisonRecordService.class),
-                applicationContext.getBean(VehicleService.class),
+                applicationContext.getBean(VehicleHonqiService.class),
                 applicationContext.getBean(DriverVehicleOrderService.class),
                 applicationContext.getBean(UploadService.class)
         );
@@ -230,7 +230,7 @@ public class AdminTaskBootstrap {
                 applicationContext.getBean(DriverVehicleOrderEventDetailService.class),
                 applicationContext.getBean(DriverVehicleOrderService.class),
                 applicationContext.getBean(AppHistoricalDataStrategy.class),
-                applicationContext.getBean(VehicleService.class)
+                applicationContext.getBean(VehicleHonqiService.class)
         );
         TaskExecutorFactory.registerExecutor("ORDER_SPLIT", orderSplitTaskExecutor);
 

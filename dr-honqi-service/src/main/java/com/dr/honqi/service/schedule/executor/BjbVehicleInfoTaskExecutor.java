@@ -5,10 +5,10 @@ import com.dr.honqi.common.clients.dragonrisehk.model.response.AppViewVehicleRes
 import com.dr.honqi.common.clients.dragonrisehk.strategy.AppViewVehicleStrategy;
 import com.dr.honqi.common.clients.CommonResponse;
 import com.dr.honqi.service.entity.SysScheduleTask;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.schedule.TaskExecutor;
 import com.dr.honqi.service.schedule.TaskResult;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class BjbVehicleInfoTaskExecutor implements TaskExecutor {
 
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final AppViewVehicleStrategy appViewVehicleStrategy;
 
     @Override
@@ -74,13 +74,15 @@ public class BjbVehicleInfoTaskExecutor implements TaskExecutor {
                     }
 
                     // 3. 检查本地数据库中是否存在相同车牌号的车辆
-                    Vehicle existingVehicle = vehicleService.lambdaQuery()
-                            .eq(Vehicle::getLicensePlate, licensePlate)
+                    VehicleHonqi existingVehicle = vehicleService.lambdaQuery()
+                            .eq(VehicleHonqi::getLicensePlate, licensePlate)
                             .one();
 
                     if (existingVehicle != null) {
                         // 更新现有车辆
-                        existingVehicle.setDeviceId(data.getDeviceId());
+                        if (data.getDeviceId() != null) {
+                            existingVehicle.setDeviceId(Long.parseLong(data.getDeviceId()));
+                        }
                         existingVehicle.setComId(data.getCompanyId());
                         existingVehicle.setOwnerZhNm(data.getCompanyName());
                         existingVehicle.setUpdateTime(LocalDateTime.now());
@@ -90,10 +92,12 @@ public class BjbVehicleInfoTaskExecutor implements TaskExecutor {
                         successCount++;
                     } else {
                         // 新增车辆
-                        Vehicle newVehicle = new Vehicle();
+                        VehicleHonqi newVehicle = new VehicleHonqi();
                         newVehicle.setLicensePlate(licensePlate);
-                        newVehicle.setShopId(0L);
-                        newVehicle.setDeviceId(data.getDeviceId());
+                        // 新的表结构没有 shopId 字段
+                        if (data.getDeviceId() != null) {
+                            newVehicle.setDeviceId(Long.parseLong(data.getDeviceId()));
+                        }
                         newVehicle.setComId(data.getCompanyId());
                         newVehicle.setOwnerZhNm(data.getCompanyName());
                         newVehicle.setVehicleStatus(0); // 默认可租状态

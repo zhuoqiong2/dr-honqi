@@ -20,10 +20,10 @@ import com.dr.honqi.service.mapper.DriverVehicleOrderDetailMapper;
 import com.dr.honqi.service.mapper.DriverVehicleOrderMapper;
 import com.dr.honqi.service.mapper.RentalOrderMapper;
 import com.dr.honqi.service.mapper.VehicleChargeMapper;
-import com.dr.honqi.service.mapper.VehicleMapper;
+import com.dr.honqi.service.mapper.VehicleHonqiMapper;
 import com.dr.honqi.service.service.DriverUserService;
-import com.dr.honqi.service.service.VehicleService;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.service.VehicleHonqiService;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.service.OrderService;
 import com.dr.honqi.service.service.WalletService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -58,10 +58,10 @@ public class OrderServiceImpl extends ServiceImpl<RentalOrderMapper, DriverVehic
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final RedissonLuaDistributedLockUtil redissonLockUtil;
-    private final VehicleMapper vehicleMapper;
+    private final VehicleHonqiMapper vehicleMapper;
     private final DriverVehicleOrderMapper driverVehicleOrderMapper;
     private final DriverUserService driverUserService;
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final WalletService walletService;
     private final DriverVehicleOrderDetailMapper driverVehicleOrderDetailMapper;
     private final VehicleChargeMapper vehicleChargeMapper;
@@ -157,7 +157,7 @@ public class OrderServiceImpl extends ServiceImpl<RentalOrderMapper, DriverVehic
                 }
 
                 // 检查车辆状态
-                Vehicle vehicle = vehicleMapper.selectById(order.getVehicleId());
+                VehicleHonqi vehicle = vehicleMapper.selectById(order.getVehicleId());
                 if (vehicle == null) {
                     log.error("车辆不存在，无法审批订单，订单id:{},车辆id:{}", orderId, order.getVehicleId());
                     result.put("success", false);
@@ -180,7 +180,7 @@ public class OrderServiceImpl extends ServiceImpl<RentalOrderMapper, DriverVehic
                 newDriverVehicleOrder.setUpdateTime(LocalDateTime.now());
                 driverVehicleOrderMapper.updateById(newDriverVehicleOrder);
                 // 更新车辆状态为已租用
-                Vehicle newVehicle = new Vehicle();
+                VehicleHonqi newVehicle = new VehicleHonqi();
                 newVehicle.setId(vehicle.getId());
                 //如果审批拒绝司机状态改为可租用
                 if (orderStatus == 2) {
@@ -845,7 +845,7 @@ public class OrderServiceImpl extends ServiceImpl<RentalOrderMapper, DriverVehic
                 }
 
                 // 校验车辆是否存在
-                Vehicle vehicle = vehicleService.getById(vehicleId);
+                VehicleHonqi vehicle = vehicleService.getById(vehicleId);
                 if (vehicle == null) {
                     errors.add("车辆ID " + vehicleId + " 不存在");
                     continue;

@@ -1,6 +1,6 @@
 package com.dr.honqi.service.mapper;
 
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
@@ -11,6 +11,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * @author lizhuoqiong
  * @since 2026-01-14
  */
-public interface VehicleMapper extends BaseMapper<Vehicle> {
+public interface VehicleHonqiMapper extends BaseMapper<VehicleHonqi> {
 
 }

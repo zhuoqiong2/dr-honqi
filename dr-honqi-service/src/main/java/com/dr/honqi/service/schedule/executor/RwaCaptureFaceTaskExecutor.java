@@ -9,13 +9,13 @@ import com.dr.honqi.common.clients.CommonResponse;
 import com.dr.honqi.service.entity.DriverUser;
 import com.dr.honqi.service.entity.DriverVehicleOrder;
 import com.dr.honqi.service.entity.SysScheduleTask;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.schedule.TaskExecutor;
 import com.dr.honqi.service.schedule.TaskResult;
 import com.dr.honqi.service.service.FaceRecognitionService;
 import com.dr.honqi.service.service.DriverUserService;
 import com.dr.honqi.service.service.DriverRwaFaceComparisonRecordService;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import com.dr.honqi.service.service.DriverVehicleOrderService;
 import com.dr.honqi.service.service.UploadService;
 import com.dr.honqi.service.entity.DriverRwaFaceComparisonRecord;
@@ -59,7 +59,7 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
     private final FaceRecognitionService faceRecognitionService;
     private final DriverUserService driverUserService;
     private final DriverRwaFaceComparisonRecordService faceComparisonRecordService;
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final DriverVehicleOrderService driverVehicleOrderService;
     private final UploadService uploadService;
 
@@ -331,12 +331,12 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
         try {
             log.info("RwaCaptureFaceTaskExecutor - 开始查询需要抓拍摄像的车辆");
             // 查询syncStatus为0的车辆
-            List<Vehicle> vehicleList = vehicleService.lambdaQuery()
-                    .eq(Vehicle::getSyncStatus, 0)
+            List<VehicleHonqi> vehicleList = vehicleService.lambdaQuery()
+                    .eq(VehicleHonqi::getSyncStatus, 0)
                     .list();
             log.info("RwaCaptureFaceTaskExecutor - 查询到车辆数量: {}", vehicleList != null ? vehicleList.size() : 0);
             if (vehicleList != null && !vehicleList.isEmpty()) {
-                for (Vehicle vehicle : vehicleList) {
+                for (VehicleHonqi vehicle : vehicleList) {
                     if (vehicle.getLicensePlate() != null && !vehicle.getLicensePlate().isEmpty()) {
                         vehicles.add(vehicle.getLicensePlate());
                     }
@@ -434,7 +434,7 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
     private void handleDriverVehicleOrder(String licensePlate, DriverUser user,AppRwaCaptureFaceResponse response) {
         try {
             // 1. 根据车牌号查询车辆信息
-            Vehicle vehicle = getVehicleByLicensePlate(licensePlate);
+            VehicleHonqi vehicle = getVehicleByLicensePlate(licensePlate);
             if (vehicle == null) {
                 log.warn("未找到车牌号对应的车辆: {}", licensePlate);
                 return;
@@ -476,7 +476,7 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
     private void handleUnmatchedVehicleOrder(String licensePlate) {
         try {
             // 1. 根据车牌号查询车辆信息
-            Vehicle vehicle = getVehicleByLicensePlate(licensePlate);
+            VehicleHonqi vehicle = getVehicleByLicensePlate(licensePlate);
             if (vehicle == null) {
                 log.warn("未找到车牌号对应的车辆: {}", licensePlate);
                 return;
@@ -547,7 +547,7 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
     /**
      * 创建新订单
      */
-    private void createNewOrder(Vehicle vehicle, DriverUser user,AppRwaCaptureFaceResponse response) {
+    private void createNewOrder(VehicleHonqi vehicle, DriverUser user,AppRwaCaptureFaceResponse response) {
         try {
             // 创建订单
             DriverVehicleOrder order = new DriverVehicleOrder();
@@ -573,11 +573,11 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
     /**
      * 根据车牌号查询车辆
      */
-    private Vehicle getVehicleByLicensePlate(String licensePlate) {
+    private VehicleHonqi getVehicleByLicensePlate(String licensePlate) {
         try {
-            List<Vehicle> vehicleList = vehicleService.list();
+            List<VehicleHonqi> vehicleList = vehicleService.list();
             if (vehicleList != null) {
-                for (Vehicle vehicle : vehicleList) {
+                for (VehicleHonqi vehicle : vehicleList) {
                     if (licensePlate.equals(vehicle.getLicensePlate())) {
                         return vehicle;
                     }
@@ -622,7 +622,7 @@ public class RwaCaptureFaceTaskExecutor implements TaskExecutor {
     private void handleStoppedVehicleOrder(String licensePlate) {
         try {
             // 1. 根据车牌号查询车辆信息
-            Vehicle vehicle = getVehicleByLicensePlate(licensePlate);
+            VehicleHonqi vehicle = getVehicleByLicensePlate(licensePlate);
             if (vehicle == null) {
                 log.warn("未找到车牌号对应的车辆: {}", licensePlate);
                 return;

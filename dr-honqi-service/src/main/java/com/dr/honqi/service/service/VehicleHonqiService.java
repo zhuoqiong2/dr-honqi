@@ -3,7 +3,7 @@ package com.dr.honqi.service.service;
 import com.dr.honqi.common.common.dto.request.app.AppCarRentalPlaceOrderRequest;
 import com.dr.honqi.service.dto.RentalPaymentRequestDTO;
 import com.dr.honqi.service.dto.RentalPaymentResponseDTO;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -19,20 +19,20 @@ import java.util.Map;
  * @author lizhuoqiong
  * @since 2026-01-14
  */
-public interface VehicleService extends IService<Vehicle> {
+public interface VehicleHonqiService extends IService<VehicleHonqi> {
 
     /**
      * 车辆信息
      * @return
      */
-    List<Vehicle> appVehicleList();
+    List<VehicleHonqi> appVehicleHonqiList();
 
     /**
      * 通过车行ID查询车辆列表
      * @param shopId 车行ID
      * @return 车辆列表
      */
-    List<Vehicle> getVehiclesByShopId(Long shopId);
+    List<VehicleHonqi> getVehicleHonqisByShopId(Long shopId);
 
     /**
      * 分页查询车辆列表（带条件）
@@ -40,7 +40,7 @@ public interface VehicleService extends IService<Vehicle> {
      * @param params 查询条件
      * @return 分页结果
      */
-    IPage<Vehicle> pageWithCondition(Page<Vehicle> page, Map<String, Object> params);
+    IPage<VehicleHonqi> pageWithCondition(Page<VehicleHonqi> page, Map<String, Object> params);
 
 
     /**
@@ -73,5 +73,5 @@ public interface VehicleService extends IService<Vehicle> {
      * @param returnShopId 还车车行ID
      * @return 是否成功
      */
-    boolean returnVehicle(String orderNo, Long driverId, Long vehicleId, Long returnShopId);
+    boolean returnVehicleHonqi(String orderNo, Long driverId, Long vehicleId, Long returnShopId);
 }

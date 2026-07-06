@@ -8,9 +8,9 @@ import com.dr.honqi.common.common.dto.request.app.AppResult;
 import com.dr.honqi.common.common.enums.ResultCodeEnum;
 import com.dr.honqi.service.dto.RentalPaymentRequestDTO;
 import com.dr.honqi.service.dto.RentalPaymentResponseDTO;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.entity.VehicleShop;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import com.dr.honqi.service.service.VehicleShopService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,7 +30,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AppVehicleController {
 
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final VehicleShopService vehicleShopService;
 
     @GetMapping("/shopList")
@@ -45,9 +45,9 @@ public class AppVehicleController {
 
     @GetMapping("/vehiclesList")
     @Operation(summary = "通过车行ID查询车辆列表")
-    public AppResult<List<Vehicle>> getVehiclesByShopId(
+    public AppResult<List<VehicleHonqi>> getVehiclesByShopId(
             @Parameter(description = "车行ID") @RequestParam Long shopId) {
-        List<Vehicle> vehicleList = vehicleService.getVehiclesByShopId(shopId);
+        List<VehicleHonqi> vehicleList = vehicleService.getVehicleHonqisByShopId(shopId);
         log.debug("通过车行ID查询车辆列表，车行ID={}，共{}辆车", shopId, vehicleList.size());
         return AppResult.success(vehicleList);
     }
@@ -98,7 +98,7 @@ public class AppVehicleController {
         }
 
         try {
-            boolean success = vehicleService.returnVehicle(
+            boolean success = vehicleService.returnVehicleHonqi(
                     requestDTO.getOrderNo(),
                     driverId,
                     requestDTO.getVehicleId(),

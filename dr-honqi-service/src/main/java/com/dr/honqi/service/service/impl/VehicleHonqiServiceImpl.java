@@ -14,12 +14,12 @@ import com.dr.honqi.service.dto.RentalPaymentResponseDTO;
 import com.dr.honqi.service.entity.DriverUser;
 import com.dr.honqi.service.entity.DriverVehicleOrder;
 
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.entity.VehicleShop;
-import com.dr.honqi.service.mapper.VehicleMapper;
+import com.dr.honqi.service.mapper.VehicleHonqiMapper;
 import com.dr.honqi.service.service.DriverUserService;
 import com.dr.honqi.service.service.DriverVehicleOrderService;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import com.dr.honqi.service.service.WalletService;
 
 
@@ -53,12 +53,12 @@ import java.util.UUID;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> implements VehicleService {
+public class VehicleHonqiServiceImpl extends ServiceImpl<VehicleHonqiMapper, VehicleHonqi> implements VehicleHonqiService {
 
 
     private final DriverVehicleOrderService driverVehicleOrderService;
 
-    private final VehicleMapper vehicleMapper;
+    private final VehicleHonqiMapper vehicleMapper;
 
     private final VehicleShopService vehicleShopService;
 
@@ -73,40 +73,35 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
 
 
     @Override
-    public List<Vehicle> appVehicleList() {
+    public List<VehicleHonqi> appVehicleHonqiList() {
         return lambdaQuery()
-                .eq(Vehicle::getVehicleStatus, 0)
+                .eq(VehicleHonqi::getVehicleStatus, 0)
                 .list();
     }
 
     @Override
-    public List<Vehicle> getVehiclesByShopId(Long shopId) {
-        return lambdaQuery()
-                .eq(Vehicle::getShopId, shopId)
-                .eq(Vehicle::getVehicleStatus, 0) // 只查询可租状态的车辆
-                .list();
+    public List<VehicleHonqi> getVehicleHonqisByShopId(Long shopId) {
+        // 新的表结构没有 shopId 字段，返回空列表
+        return new java.util.ArrayList<>();
     }
 
     @Override
-    public IPage<Vehicle> pageWithCondition(Page<Vehicle> page, Map<String, Object> params) {
+    public IPage<VehicleHonqi> pageWithCondition(Page<VehicleHonqi> page, Map<String, Object> params) {
         // 构建查询条件
-        LambdaQueryWrapper<Vehicle> queryWrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<VehicleHonqi> queryWrapper = new LambdaQueryWrapper<>();
         // 车牌号模糊查询
         if (params.containsKey("vehicleCode") && params.get("vehicleCode") != null && !params.get("vehicleCode").toString().isEmpty()) {
-            queryWrapper.like(Vehicle::getLicensePlate, params.get("vehicleCode"));
+            queryWrapper.like(VehicleHonqi::getLicensePlate, params.get("vehicleCode"));
         }
         // 车辆品牌模糊查询（暂时注释掉，因为vehicleBrand字段已移除）
         // if (params.containsKey("vehicleName") && params.get("vehicleName") != null && !params.get("vehicleName").toString().isEmpty()) {
-        //     queryWrapper.like(Vehicle::getVehicleBrand, params.get("vehicleName"));
+        //     queryWrapper.like(VehicleHonqi::getVehicleBrand, params.get("vehicleName"));
         // }
         // 车辆状态精确查询
         if (params.containsKey("vehicleStatus") && params.get("vehicleStatus") != null) {
-            queryWrapper.eq(Vehicle::getVehicleStatus, params.get("vehicleStatus"));
+            queryWrapper.eq(VehicleHonqi::getVehicleStatus, params.get("vehicleStatus"));
         }
-        // 车行ID精确查询
-        if (params.containsKey("shopId") && params.get("shopId") != null) {
-            queryWrapper.eq(Vehicle::getShopId, params.get("shopId"));
-        }
+        // 新的表结构没有 shopId 字段，移除此查询条件
         
         return this.page(page, queryWrapper);
     }
@@ -133,7 +128,7 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
         }
 
         // 检查车辆
-        Vehicle vehicleResult = vehicleMapper.selectById(request.getVehicleId());
+        VehicleHonqi vehicleResult = vehicleMapper.selectById(request.getVehicleId());
         if (ObjectUtil.isEmpty(vehicleResult)){
             log.error("该车辆不存在，无法租用,车辆id:{}", request.getVehicleId());
             result.put("success", false);
@@ -189,7 +184,7 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
             
             try {
                 // 再次检查车辆状态（防止获取锁期间状态发生变化）
-                Vehicle latestVehicle = vehicleMapper.selectById(request.getVehicleId());
+                VehicleHonqi latestVehicle = vehicleMapper.selectById(request.getVehicleId());
                 if (latestVehicle == null) {
                     log.error("该车辆不存在，无法租用,车辆id:{}", request.getVehicleId());
                     result.put("success", false);
@@ -241,7 +236,7 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
                 driverVehicleOrderService.save(newDriverVehicleOrder);
                 
                 // 更新车辆状态
-                Vehicle newVehicle = new Vehicle();
+                VehicleHonqi newVehicle = new VehicleHonqi();
                 newVehicle.setId(latestVehicle.getId());
                 newVehicle.setVehicleStatus(1); // 待审核
                 vehicleMapper.updateById(newVehicle);
@@ -327,7 +322,7 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean returnVehicle(String orderNo, Long driverId, Long vehicleId, Long returnShopId) {
+    public boolean returnVehicleHonqi(String orderNo, Long driverId, Long vehicleId, Long returnShopId) {
         log.info("还车请求: orderNo={}, driverId={}, vehicleId={}, returnShopId={}", orderNo, driverId, vehicleId, returnShopId);
 
         try {
@@ -359,7 +354,7 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
                 }
 
                 // 验证车辆存在且状态正确
-                Vehicle vehicle = this.getById(vehicleId);
+                VehicleHonqi vehicle = this.getById(vehicleId);
                 if (vehicle == null) {
                     log.error("车辆不存在: vehicleId={}", vehicleId);
                     throw new RuntimeException("车辆不存在");
@@ -396,7 +391,6 @@ public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> impl
 
                 // 更新车辆状态为可租
                 vehicle.setVehicleStatus(0);
-                vehicle.setShopId(returnShopId); // 更新车辆所属车行
                 vehicle.setUpdateTime(LocalDateTime.now());
                 this.updateById(vehicle);
 

@@ -7,7 +7,7 @@ import com.dr.honqi.service.schedule.TaskExecutor;
 import com.dr.honqi.service.schedule.TaskResult;
 import com.dr.honqi.service.service.DriverVehicleOrderEventDetailService;
 import com.dr.honqi.service.service.DriverVehicleOrderService;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import com.dr.honqi.common.clients.dragonrisehk.strategy.AppHistoricalDataStrategy;
 import com.dr.honqi.common.clients.dragonrisehk.model.request.AppHistoricalDataRequest;
 import com.dr.honqi.common.clients.dragonrisehk.model.response.AppHistoricalDataResponse;
@@ -41,7 +41,7 @@ public class OrderSplitTaskExecutor implements TaskExecutor {
     private final DriverVehicleOrderEventDetailService driverVehicleOrderEventDetailService;
     private final DriverVehicleOrderService driverVehicleOrderService;
     private final AppHistoricalDataStrategy appHistoricalDataStrategy;
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -366,7 +366,7 @@ public class OrderSplitTaskExecutor implements TaskExecutor {
             return null;
         }
         // 通过vehicleId获取车牌号
-        com.dr.honqi.service.entity.Vehicle vehicle = vehicleService.getById(order.getVehicleId());
+        com.dr.honqi.service.entity.VehicleHonqi vehicle = vehicleService.getById(order.getVehicleId());
         if (vehicle == null) {
             return null;
         }

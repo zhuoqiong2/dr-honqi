@@ -15,12 +15,12 @@ import com.dr.honqi.common.clients.dragonrisehk.model.response.AppNtcVidResponse
 import com.dr.honqi.common.clients.dragonrisehk.strategy.AppNtcVidStrategy;
 import com.dr.honqi.service.entity.DriverNfcRecord;
 import com.dr.honqi.service.entity.DriverVehicleOrder;
-import com.dr.honqi.service.entity.Vehicle;
+import com.dr.honqi.service.entity.VehicleHonqi;
 import com.dr.honqi.service.mapper.DriverNfcRecordMapper;
 import com.dr.honqi.service.mapper.DriverVehicleOrderMapper;
 import com.dr.honqi.service.service.DriverNfcClockService;
 import com.dr.honqi.service.service.DriverVehicleOrderService;
-import com.dr.honqi.service.service.VehicleService;
+import com.dr.honqi.service.service.VehicleHonqiService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
@@ -41,7 +41,7 @@ public class DriverNfcClockServiceImpl implements DriverNfcClockService {
 
     private final AppNtcVidStrategy appNtcVidStrategy;
     private final DriverNfcRecordMapper driverNfcRecordMapper;
-    private final VehicleService vehicleService;
+    private final VehicleHonqiService vehicleService;
     private final DriverVehicleOrderService driverVehicleOrderService;
     private final DriverVehicleOrderMapper driverVehicleOrderMapper;
     private final RedissonLuaDistributedLockUtil redissonLockUtil;
@@ -74,8 +74,8 @@ public class DriverNfcClockServiceImpl implements DriverNfcClockService {
         }
 
         // 获取车辆信息
-        Vehicle vehicle = vehicleService.lambdaQuery()
-                .eq(Vehicle::getLicensePlate, vid)
+        VehicleHonqi vehicle = vehicleService.lambdaQuery()
+                .eq(VehicleHonqi::getLicensePlate, vid)
                 .one();
 
         if (vehicle == null) {
