@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="DrDriverAppApplication" type="SpringBoot" factoryName="Spring Boot">
+    <module name="dr-honqi-app" />
+    <option name="ALTERNATIVE_JRE_PATH" />
+    <option name="MAIN_CLASS_NAME" value="com.dr.honqi.app.DrDriverAppApplication" />
+    <option name="PROGRAM_PARAMETERS" value="--spring.profiles.active=test" />
+    <option name="SHORTEN_COMMAND_LINE" value="classpath file" />
+    <method v="2">
+      <option name="Make" enabled="false" />
+    </method>
+  </configuration>
+</component>
