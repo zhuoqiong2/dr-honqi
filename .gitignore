@@ -24,5 +24,8 @@ docker-compose.local.yml
 mysql-*.sql
 *.jar
 
+# Config/Opt
+opt/
+
 # Test
 test/
