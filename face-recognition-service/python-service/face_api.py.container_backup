@@ -1,0 +1,200 @@
+# ============================================
+# 人脸比对服务 API（简化版）
+# ============================================
+
+import os
+from flask import Flask, request, jsonify
+import face_recognition
+import numpy as np
+import base64
+import io
+from PIL import Image
+import logging
+
+# 配置日志
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    encoding='utf-8'
+)
+
+logger = logging.getLogger(__name__)
+
+# 创建Flask应用
+app = Flask(__name__)
+
+# 图像大小限制：5MB
+MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+
+# 解码Base64图像
+def decode_base64_image(b64_str):
+    if b64_str.startswith("data:"):
+        b64_str = b64_str.split(",", 1)[1]
+
+    if len(b64_str) > MAX_IMAGE_SIZE_BYTES * 4 // 3:
+        raise ValueError("图像过大，超过 5MB 限制")
+
+    try:
+        image_data = base64.b64decode(b64_str)
+    except Exception as e:
+        raise ValueError("无效的 Base64 字符串")
+
+    if len(image_data) > MAX_IMAGE_SIZE_BYTES:
+        raise ValueError("图像过大，超过 5MB 限制")
+
+    try:
+        image = Image.open(io.BytesIO(image_data)).convert("RGB")
+        return np.array(image)
+    except Exception as e:
+        raise ValueError(f"无法解析图像数据: {str(e)}")
+
+# 人脸特征提取接口
+@app.route('/api/face/extract', methods=['POST'])
+def extract_face_encoding():
+    try:
+        data = request.get_json()
+        if not data or 'image' not in data:
+            return jsonify({
+                "success": False,
+                "error": "请求体缺失或缺少 'image' 字段"
+            }), 400
+
+        image_b64 = data['image']
+        image_np = decode_base64_image(image_b64)
+
+        face_locations = face_recognition.face_locations(image_np)
+        if len(face_locations) == 0:
+            return jsonify({
+                "success": False,
+                "error": "图像中未检测到人脸"
+            }), 400
+        if len(face_locations) > 1:
+            return jsonify({
+                "success": False,
+                "error": "图像中检测到多张人脸，请提供仅含一张人脸的图像"
+            }), 400
+
+        try:
+            encodings = face_recognition.face_encodings(image_np, face_locations, num_jitters=1, model="small")
+            if not encodings:
+                raise ValueError("无法生成有效人脸特征")
+            encoding = encodings[0]
+        except Exception as e:
+            logger.error(f"dlib 特征提取失败: {str(e)}")
+            return jsonify({
+                "success": False,
+                "error": "人脸特征提取失败，请提供清晰、正脸、光照良好的图像"
+            }), 500
+
+        logger.info(f"人脸特征提取成功，维度: {len(encoding)}")
+        return jsonify({
+            "success": True,
+            "face_encoding": encoding.tolist(),
+            "encoding_length": len(encoding),
+            "confidence_level": "高"
+        })
+
+    except ValueError as ve:
+        logger.error(f"输入错误: {ve}")
+        return jsonify({"success": False, "error": str(ve)}), 400
+    except Exception as e:
+        logger.error(f"服务器内部错误: {e}")
+        return jsonify({"success": False, "error": "服务器内部错误"}), 500
+
+# 人脸比对接口
+@app.route('/api/face/compare', methods=['POST'])
+def compare_faces():
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({"success": False, "error": "请求体为空"}), 400
+
+        enc1 = None
+        encoding1 = data.get('encoding1')
+        if encoding1 is not None:
+            if not isinstance(encoding1, list) or len(encoding1) != 128:
+                return jsonify({"success": False, "error": "'encoding1' 必须是长度为 128 的浮点数列表"}), 400
+            enc1 = np.array(encoding1, dtype=np.float64)
+        else:
+            image1_b64 = data.get('image1')
+            if not image1_b64:
+                return jsonify({"success": False, "error": "缺少 'image1' 或 'encoding1' 字段"}), 400
+            img1_np = decode_base64_image(image1_b64)
+            enc1_list = face_recognition.face_encodings(img1_np)
+            if not enc1_list:
+                return jsonify({"success": False, "error": "当前图像中未检测到人脸"}), 400
+            enc1 = enc1_list[0]
+
+        encoding2 = data.get('encoding2')
+        image2_b64 = data.get('image2')
+
+        if encoding2 is not None:
+            if not isinstance(encoding2, list) or len(encoding2) != 128:
+                return jsonify({
+                    "success": False,
+                    "error": "'encoding2' 必须是长度为 128 的浮点数列表"
+                }), 400
+            enc2 = np.array(encoding2, dtype=np.float64)
+        elif image2_b64 is not None:
+            img2_np = decode_base64_image(image2_b64)
+            enc2_list = face_recognition.face_encodings(img2_np)
+            if not enc2_list:
+                return jsonify({"success": False, "error": "参考图像中未检测到人脸"}), 400
+            enc2 = enc2_list[0]
+        else:
+            return jsonify({
+                "success": False,
+                "error": "必须提供 'encoding2' 或 'image2' 之一"
+            }), 400
+
+        # 使用face_recognition的默认比对方法
+        face_distances = face_recognition.face_distance([enc1], enc2)
+        is_match = bool(face_distances[0] < 0.35)
+        score = float(100 - (face_distances[0] * 100))
+
+        logger.info(f"人脸比对完成 | 匹配: {is_match} | 得分: {score:.2f}")
+
+        return jsonify({
+            "success": True,
+            "result": {
+                "is_match": is_match,
+                "score": score,
+                "confidence_level": "高" if score > 70 else "中等" if score > 50 else "低",
+                "mode": "basic",
+                "details": {
+                    "face_distance": float(face_distances[0])
+                }
+            }
+        })
+
+    except ValueError as ve:
+        logger.error(f"输入错误: {ve}")
+        return jsonify({"success": False, "error": str(ve)}), 400
+    except Exception as e:
+        logger.error(f"服务器内部错误: {e}")
+        return jsonify({"success": False, "error": "服务器内部错误"}), 500
+
+# 健康检查接口
+@app.route('/health', methods=['GET'])
+def health_check():
+    return jsonify({"status": "ok"}), 200
+
+# 服务信息接口
+@app.route('/info', methods=['GET'])
+def service_info():
+    return jsonify({
+        "service": "face-comparison-api",
+        "version": "1.0",
+        "face_recognition_version": face_recognition.__version__ if hasattr(face_recognition, "__version__") else "unknown",
+        "numpy_version": np.__version__
+    })
+
+# 启动入口
+if __name__ == '__main__':
+    print("🚀 正在启动人脸比对服务...")
+    print("   - 特征提取: POST /api/face/extract")
+    print("   - 人脸比对: POST /api/face/compare")
+    print("   - 健康检查: GET /health")
+    print("   - 服务信息: GET /info")
+    print("   - 监听地址: http://0.0.0.0:5000")
+    app.run(host='0.0.0.0', port=5000, debug=False)
