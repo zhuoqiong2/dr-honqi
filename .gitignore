@@ -29,7 +29,6 @@ opt/
 
 # Local scripts
 sql/
-face-recognition-service/
 
 # Test
 test/
